@@ -1317,6 +1317,135 @@ border-top: 1px solid rgba(255,255,255,.1);
         .hero {
       background: #17213f !important;
     }
+    /* Окно избранного */
+.favorites-dialog {
+  width: min(620px, calc(100% - 28px));
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid #e8ecf4;
+  border-radius: 24px;
+  background: #f6f8fc;
+  color: #17213f;
+  box-shadow: 0 24px 80px rgba(13, 24, 64, .3);
+}
+
+.favorites-dialog::backdrop {
+  background: rgba(13, 24, 64, .6);
+}
+
+.favorites-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  border-bottom: 1px solid #e8ecf4;
+  background: white;
+}
+
+.favorites-dialog-header h2 {
+  margin: 0;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: -.5px;
+}
+
+.favorites-close {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e8ecf4;
+  border-radius: 12px;
+  background: white;
+  color: #17213f;
+  font-size: 24px;
+}
+
+.favorites-body {
+  padding: 22px;
+}
+
+.favorites-summary {
+  margin: 0 0 18px;
+  color: #68738f;
+  font-size: 14px;
+}
+
+.favorites-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorites-item {
+  padding: 18px;
+  border: 1px solid #e8ecf4;
+  border-radius: 17px;
+  background: white;
+}
+
+.favorites-item h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.favorites-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.favorites-open,
+.favorites-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.favorites-open {
+  background: #edf2ff;
+  color: #2367ff;
+}
+
+.favorites-open:hover {
+  background: #2367ff;
+  color: white;
+}
+
+.favorites-remove {
+  background: #fff0f3;
+  color: #ae234b;
+}
+
+.favorites-remove:hover {
+  background: #ffe0e8;
+}
+
+.favorites-empty {
+  margin: 0;
+  padding: 25px 10px;
+  color: #68738f;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.favorites-dialog a:focus-visible,
+.favorites-dialog button:focus-visible {
+  outline: 3px solid #2367ff;
+  outline-offset: 3px;
+}
   </style>
 </head>
 
@@ -1709,7 +1838,21 @@ border-top: 1px solid rgba(255,255,255,.1);
     const showFavoritesButton = document.getElementById("show-favorites");
 
     let chatHistory = [];
-    let favorites = JSON.parse(localStorage.getItem("rusGuidFavorites") || "[]");
+   let favorites = [];
+
+try {
+  const stored = JSON.parse(
+    localStorage.getItem("rusGuidFavorites") || "[]"
+  );
+
+  if (Array.isArray(stored)) {
+    favorites = [...new Set(
+      stored.filter((item) => typeof item === "string")
+    )];
+  }
+} catch (error) {
+  console.warn("Не удалось прочитать избранное:", error);
+}
 
     function showToast(text) {
       toast.textContent = text;
@@ -1751,8 +1894,19 @@ document.querySelectorAll(".save-button").forEach((button) => {
         );
       });
 
-      localStorage.setItem("rusGuidFavorites", JSON.stringify(favorites));
-    }
+      try {
+  localStorage.setItem(
+    "rusGuidFavorites",
+    JSON.stringify(favorites)
+  );
+} catch (error) {
+  console.warn("Не удалось сохранить избранное:", error);
+
+  showToast(
+    "Избранное изменено, но браузер не разрешил сохранить его после закрытия страницы."
+  );
+}
+    
 
     chatLauncher.addEventListener("click", openChat);
     chatClose.addEventListener("click", closeChat);
@@ -1801,14 +1955,155 @@ document.querySelectorAll(".save-button").forEach((button) => {
       });
     });
 
-    showFavoritesButton.addEventListener("click", () => {
-      if (!favorites.length) {
-        showToast("В избранном пока пусто — добавь интересные города ♡");
-        return;
-      }
+    let favoritesDialog = null;
 
-      showToast(`Избранное: ${favorites.join(", ")}`);
+function getFavoriteUrl(name) {
+  const type = name === "Алтай" ? "direction" : "city";
+
+  const params = new URLSearchParams({
+    type,
+    name
+  });
+
+  return `details.html?${params.toString()}`;
+}
+
+function renderFavoritesDialog() {
+  const list = favoritesDialog.querySelector(".favorites-list");
+  const summary = favoritesDialog.querySelector(".favorites-summary");
+  const empty = favoritesDialog.querySelector(".favorites-empty");
+
+  list.replaceChildren();
+
+  summary.textContent = `Сохранено направлений: ${favorites.length}`;
+  empty.hidden = favorites.length > 0;
+
+  favorites.forEach((name) => {
+    const item = document.createElement("li");
+    item.className = "favorites-item";
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const actions = document.createElement("div");
+    actions.className = "favorites-item-actions";
+
+    const openLink = document.createElement("a");
+    openLink.className = "favorites-open";
+    openLink.href = getFavoriteUrl(name);
+    openLink.textContent = "Открыть →";
+    openLink.setAttribute("aria-label", `Открыть: ${name}`);
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "favorites-remove";
+    removeButton.type = "button";
+    removeButton.textContent = "Удалить";
+    removeButton.setAttribute(
+      "aria-label",
+      `Удалить ${name} из избранного`
+    );
+
+    removeButton.addEventListener("click", () => {
+      const previousIndex = favorites.indexOf(name);
+
+      favorites = favorites.filter((place) => place !== name);
+
+      updateFavorites();
+      renderFavoritesDialog();
+
+      const remainingButtons = [
+        ...favoritesDialog.querySelectorAll(".favorites-remove")
+      ];
+
+      const nextButton = remainingButtons[
+        Math.min(previousIndex, remainingButtons.length - 1)
+      ];
+
+      if (nextButton) {
+        nextButton.focus();
+      } else {
+        favoritesDialog.querySelector(".favorites-close").focus();
+      }
     });
+
+    actions.append(openLink, removeButton);
+    item.append(title, actions);
+    list.appendChild(item);
+  });
+}
+
+function createFavoritesDialog() {
+  const dialog = document.createElement("dialog");
+
+  dialog.className = "favorites-dialog";
+  dialog.setAttribute("aria-labelledby", "favorites-dialog-title");
+
+  dialog.innerHTML = `
+    <div class="favorites-dialog-header">
+      <h2 id="favorites-dialog-title">Моё избранное</h2>
+
+      <button
+        class="favorites-close"
+        type="button"
+        aria-label="Закрыть избранное"
+        autofocus
+      >×</button>
+    </div>
+
+    <div class="favorites-body">
+      <p
+        class="favorites-summary"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+      <ul class="favorites-list"></ul>
+
+      <p class="favorites-empty" hidden>
+        Здесь пока пусто.<br>
+        Нажми на сердечко у направления на главной,
+        чтобы сохранить его.
+      </p>
+    </div>
+  `;
+
+  document.body.appendChild(dialog);
+
+  dialog.querySelector(".favorites-close")
+    .addEventListener("click", () => {
+      dialog.close();
+    });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+
+    const rect = dialog.getBoundingClientRect();
+
+    const outside =
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom;
+
+    if (outside) {
+      dialog.close();
+    }
+  });
+
+  return dialog;
+}
+
+showFavoritesButton.addEventListener("click", () => {
+  if (!favoritesDialog) {
+    favoritesDialog = createFavoritesDialog();
+  }
+
+  renderFavoritesDialog();
+
+  if (!favoritesDialog.open) {
+    favoritesDialog.showModal();
+  }
+});
 
     document.getElementById("trip-search").addEventListener("submit", (event) => {
       event.preventDefault();
