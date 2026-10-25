@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Еда и местная кухня — Рус Гид</title>
+  <meta
+    name="description"
+    content="Знакомьтесь с местной кухней России: блюда, региональные вкусы и идеи для гастрономического путешествия."
+  >
+
+  <style>
+    :root {
+      --ink: #17213f;
+      --muted: #6d7891;
+      --blue: #2367ff;
+      --violet: #7047eb;
+      --orange: #ff7a26;
+      --line: #e8ecf4;
+      --soft: #f5f7fc;
+      --shadow: 0 18px 45px rgba(26, 48, 110, .13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--soft);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .93);
+      backdrop-filter: blur(15px);
+    }
+
+    .header-inner,
+    .container {
+      width: min(1180px, calc(100% - 36px));
+      margin: auto;
+    }
+
+    .header-inner {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 21px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: white;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav a {
+      padding: 9px 12px;
+      border-radius: 11px;
+      color: #52607e;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: #edf2ff;
+      color: var(--blue);
+    }
+
+    .hero {
+      padding: 70px 0 52px;
+      background:
+        radial-gradient(
+          circle at 84% 12%,
+          rgba(255, 170, 66, .3),
+          transparent 30%
+        ),
+        linear-gradient(135deg, #fff6e9, #fff0ed);
+    }
+
+    .label {
+      margin: 0 0 12px;
+      color: #a84716;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 7vw, 75px);
+      line-height: 1.03;
+      letter-spacing: -2px;
+    }
+
+    .intro {
+      max-width: 700px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .hero-tags span {
+      padding: 9px 13px;
+      border: 1px solid rgba(168, 71, 22, .13);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, .7);
+      color: #705b50;
+      font-size: 13px;
+    }
+
+    .content {
+      padding: 48px 0 80px;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tools input {
+      flex: 1 1 300px;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .tools input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(35, 103, 255, .1);
+    }
+
+    .filter {
+      min-height: 48px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      color: #5e6b86;
+      font-weight: 700;
+    }
+
+    .filter.active,
+    .filter:hover {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: white;
+    }
+
+    .results-count {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 22px;
+    }
+
+    .food-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: white;
+      box-shadow: 0 8px 22px rgba(33, 57, 120, .07);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .food-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .food-cover {
+      position: relative;
+      min-height: 160px;
+      display: flex;
+      align-items: flex-end;
+      padding: 22px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #a95524, #cf762e);
+      color: white;
+    }
+
+    .food-cover::after {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      top: -35px;
+      right: -25px;
+      border: 25px solid rgba(255, 255, 255, .14);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .cover-honey {
+      background: linear-gradient(135deg, #99621a, #bc7c22);
+    }
+
+    .cover-north {
+      background: linear-gradient(135deg, #337c70, #38668c);
+    }
+
+    .cover-east {
+      background: linear-gradient(135deg, #79448c, #a35267);
+    }
+
+    .cover-title {
+      position: relative;
+      z-index: 1;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .card-info {
+      padding: 22px;
+    }
+
+    .food-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .food-meta span {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #fff3e8;
+      color: #974610;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card-info h2 {
+      margin: 0 0 8px;
+      font-size: 23px;
+    }
+
+    .region {
+      margin: 0 0 12px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .description {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .food-details {
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+
+    .food-details summary {
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .food-details p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .map-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      margin-top: 20px;
+      padding: 10px 14px;
+      border: 1px solid #dbe5ff;
+      border-radius: 12px;
+      background: #edf2ff;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .map-link:hover {
+      background: var(--blue);
+      color: white;
+    }
+
+    .empty {
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      text-align: center;
+    }
+
+    .empty h2 {
+      margin: 0 0 10px;
+      font-size: 23px;
+    }
+
+    .empty p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .reset-button {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      font-weight: 700;
+    }
+
+    .notice {
+      margin-top: 32px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: white;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .footer {
+      padding: 30px 0;
+      background: #182442;
+      color: #bec8dd;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer a {
+      color: white;
+    }
+
+    @media (max-width: 1000px) {
+      .food-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 15px 0;
+      }
+
+      .nav {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 5px;
+      }
+
+      .hero {
+        padding: 45px 0 36px;
+      }
+
+      h1 {
+        letter-spacing: -1px;
+      }
+
+      .intro {
+        font-size: 16px;
+      }
+
+      .content {
+        padding-top: 30px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .food-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter {
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Рус Гид — главная">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Рус Гид</span>
+      </a>
+
+      <nav class="nav" aria-label="Главное меню">
+        <a href="index.html">Главная</a>
+        <a href="cities.html">Города</a>
+        <a href="regions.html">Регионы</a>
+        <a href="attractions.html">Места</a>
+        <a href="routes.html">Маршруты</a>
+        <a class="active" href="food.html" aria-current="page">
+          Еда
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="container">
+        <p class="label">Знакомство с Россией на вкус</p>
+
+        <h1 id="page-title">Вкусные открытия</h1>
+
+        <p class="intro">
+          Добавь в путешествие новые вкусы.
+          Знакомься с местной кухней и выбирай,
+          что попробовать в следующей поездке.
+        </p>
+
+        <div class="hero-tags" aria-label="Возможности раздела">
+          <span>Региональная кухня</span>
+          <span>Идеи для дегустации</span>
+          <span>Поиск заведений на карте</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" aria-label="Каталог блюд">
+      <div class="container">
+        <div class="tools">
+          <input
+            id="food-search"
+            type="search"
+            placeholder="Блюдо, город или регион..."
+            aria-label="Найти блюдо"
+            autocomplete="off"
+          >
+
+          <button
+            class="filter active"
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+          >Все</button>
+
+          <button
+            class="filter"
+            type="button"
+            data-filter="baking"
+            aria-pressed="false"
+          >Выпечка</button>
+
+          <button
+            class="filter"
+            type="button"
+            data-filter="hot"
+            aria-pressed="false"
+          >Горячее</button>
+
+          <button
+            class="filter"
+            type="button"
+            data-filter="sweet"
+            aria-pressed="false"
+          >Сладкое</button>
+        </div>
+
+        <p
+          class="results-count"
+          id="results-count"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >Блюд найдено: 4</p>
+
+        <div class="food-grid">
+          <article class="food-card" data-category="baking">
+            <div class="food-cover">
+              <span class="cover-title">Татарстан</span>
+            </div>
+
+            <div class="card-info">
+              <div class="food-meta">
+                <span>Выпечка</span>
+                <span>Несладкое</span>
+              </div>
+
+              <h2>Эчпочмак</h2>
+              <p class="region">Казань · Татарстан</p>
+
+              <p class="description">
+                Треугольный пирожок с начинкой из мяса,
+                картофеля и лука.
+              </p>
+
+              <details class="food-details">
+                <summary>Узнать о блюде</summary>
+                <p>
+                  Один из узнаваемых примеров татарской кухни.
+                  Название связано с треугольной формой изделия.
+                  Вид мяса и рецепт теста могут различаться.
+                </p>
+                <p>
+                  Перед заказом уточните состав и размер порции
+                  в выбранном заведении.
+                </p>
+              </details>
+
+              <a
+                class="map-link"
+                href="https://yandex.ru/maps/?text=Казань%20эчпочмак"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Найти эчпочмак в Казани на Яндекс Картах, откроется новая вкладка"
+              >Найти на карте ↗</a>
+            </div>
+          </article>
+
+          <article class="food-card" data-category="sweet">
+            <div class="food-cover cover-honey">
+              <span class="cover-title">К чаю</span>
+            </div>
+
+            <div class="card-info">
+              <div class="food-meta">
+                <span>Сладкое</span>
+                <span>Десерт</span>
+              </div>
+
+              <h2>Чак-чак</h2>
+              <p class="region">Татарстан · Башкортостан</p>
+
+              <p class="description">
+                Десерт из обжаренных кусочков теста,
+                соединённых мёдом или медовым сиропом.
+              </p>
+
+              <details class="food-details">
+                <summary>Узнать о блюде</summary>
+                <p>
+                  Кусочки теста могут напоминать небольшие
+                  шарики или соломку. Форма подачи
+                  и рецептура различаются.
+                </p>
+                <p>
+                  Можно искать порцию к чаю или упакованный
+                  вариант, чтобы привезти из поездки.
+                  Состав уточняйте у производителя.
+                </p>
+              </details>
+
+              <a
+                class="map-link"
+                href="https://yandex.ru/maps/?text=Казань%20чак-чак"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Найти чак-чак в Казани на Яндекс Картах, откроется новая вкладка"
+              >Найти на карте ↗</a>
+            </div>
+          </article>
+
+          <article class="food-card" data-category="baking">
+            <div class="food-cover cover-north">
+              <span class="cover-title">Карелия</span>
+            </div>
+
+            <div class="card-info">
+              <div class="food-meta">
+                <span>Выпечка</span>
+                <span>Разные начинки</span>
+              </div>
+
+              <h2>Калитки</h2>
+              <p class="region">Петрозаводск · Карелия</p>
+
+              <p class="description">
+                Небольшие открытые пирожки из ржаного теста.
+                Один из вариантов — с картофельной начинкой.
+              </p>
+
+              <details class="food-details">
+                <summary>Узнать о блюде</summary>
+                <p>
+                  У калиток открытая середина и защипанные
+                  края. Начинки и состав теста
+                  зависят от рецепта.
+                </p>
+                <p>
+                  При выборе сравните варианты в меню:
+                  под одним названием могут предлагаться
+                  разные начинки.
+                </p>
+              </details>
+
+              <a
+                class="map-link"
+                href="https://yandex.ru/maps/?text=Петрозаводск%20калитки"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Найти калитки в Петрозаводске на Яндекс Картах, откроется новая вкладка"
+              >Найти на карте ↗</a>
+            </div>
+          </article>
+
+          <article class="food-card" data-category="hot">
+            <div class="food-cover cover-east">
+              <span class="cover-title">Бурятия</span>
+            </div>
+
+            <div class="card-info">
+              <div class="food-meta">
+                <span>Горячее</span>
+                <span>На пару</span>
+              </div>
+
+              <h2>Буузы</h2>
+              <p class="region">Улан-Удэ · Бурятия</p>
+
+              <p class="description">
+                Изделия из теста с мясной начинкой,
+                приготовленные на пару.
+              </p>
+
+              <details class="food-details">
+                <summary>Узнать о блюде</summary>
+                <p>
+                  Характерная деталь бууз — небольшое
+                  отверстие сверху. Внутри находится
+                  начинка и образовавшийся при приготовлении бульон.
+                </p>
+                <p>
+                  Перед заказом уточните вид мяса,
+                  состав и количество штук в порции.
+                </p>
+              </details>
+
+              <a
+                class="map-link"
+                href="https://yandex.ru/maps/?text=Улан-Удэ%20буузы"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Найти буузы в Улан-Удэ на Яндекс Картах, откроется новая вкладка"
+              >Найти на карте ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty" id="empty-message" hidden>
+          <h2>Пока ничего не нашлось</h2>
+          <p>
+            Каталог только пополняется.
+            Попробуйте другой запрос или сбросьте фильтры.
+          </p>
+          <button
+            class="reset-button"
+            id="reset-search"
+            type="button"
+          >Показать все блюда</button>
+        </div>
+
+        <aside class="notice" aria-label="Информация о каталоге">
+          Сейчас это небольшой каталог блюд, а не рейтинг
+          ресторанов. Кнопка «Найти на карте» открывает внешний
+          поиск на Яндекс Картах. Наличие блюд, цены,
+          часы работы и состав уточняйте в заведении.
+          При аллергии обязательно сообщите об этом сотрудникам.
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Рус Гид — путешествия по России</span>
+      <a href="index.html">На главную →</a>
+    </div>
+  </footer>
+
+  <script>
+    const search = document.getElementById("food-search");
+    const cards = [...document.querySelectorAll(".food-card")];
+    const filters = [...document.querySelectorAll(".filter")];
+    const empty = document.getElementById("empty-message");
+    const results = document.getElementById("results-count");
+    const resetButton = document.getElementById("reset-search");
+
+    let activeFilter = "all";
+
+    function normalizeText(value) {
+      return value
+        .toLocaleLowerCase("ru")
+        .replace(/ё/g, "е")
+        .trim();
+    }
+
+    function updateFood() {
+      const query = normalizeText(search.value);
+      let count = 0;
+
+      cards.forEach((card) => {
+        const text = normalizeText(card.textContent);
+        const categories = (card.dataset.category || "")
+          .split(/\s+/);
+
+        const matchesQuery = !query || text.includes(query);
+        const matchesFilter =
+          activeFilter === "all" ||
+          categories.includes(activeFilter);
+
+        const visible = matchesQuery && matchesFilter;
+
+        card.hidden = !visible;
+
+        if (visible) {
+          count++;
+        }
+      });
+
+      results.textContent = `Блюд найдено: ${count}`;
+      empty.hidden = count !== 0;
+    }
+
+    function setActiveFilter(value) {
+      activeFilter = value;
+
+      filters.forEach((button) => {
+        const isActive = button.dataset.filter === value;
+
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+
+      updateFood();
+    }
+
+    search.addEventListener("input", updateFood);
+
+    filters.forEach((button) => {
+      button.addEventListener("click", () => {
+        setActiveFilter(button.dataset.filter);
+      });
+    });
+
+    resetButton.addEventListener("click", () => {
+      search.value = "";
+      setActiveFilter("all");
+      search.focus();
+    });
+
+    updateFood();
+  </script>
+</body>
+</html>
