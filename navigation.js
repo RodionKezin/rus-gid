@@ -3,13 +3,14 @@
 
   const page = location.pathname.split("/").pop() || "index.html";
 
-  const sources = {
-    city: "cities.html",
-    region: "regions.html",
-    place: "attractions.html",
-    route: "index.html",
-    direction: "index.html"
-  };
+ const sources = {
+  city: "cities.html",
+  region: "regions.html",
+  place: "attractions.html",
+  route: "index.html",
+  direction: "index.html",
+  unusual: "unusual.html"
+};
 
   function normalize(value) {
     return value
@@ -197,7 +198,10 @@
     document.querySelectorAll(".attraction-card")
       .forEach((card) => connectCard(card, "place"));
   }
-
+if (page === "unusual.html") {
+  document.querySelectorAll(".unusual-card")
+    .forEach((card) => connectCard(card, "unusual"));
+}
   if (page !== "details.html") return;
 
   const params = new URLSearchParams(location.search);
@@ -212,14 +216,14 @@
   const map = document.getElementById("detail-map");
   const content = document.getElementById("detail-content");
 
-  const labels = {
-    city: "Город",
-    region: "Регион",
-    place: "Достопримечательность",
-    route: "Идея маршрута",
-    direction: "Направление"
-  };
-
+ const labels = {
+  city: "Город",
+  region: "Регион",
+  place: "Достопримечательность",
+  route: "Идея маршрута",
+  direction: "Направление",
+  unusual: "Необычная Россия"
+};
   async function loadDocument(filename) {
     const response = await fetch(filename);
 
@@ -267,10 +271,11 @@
       const doc = await loadDocument(sources[type]);
 
       const selector = {
-        region: ".region-card",
-        place: ".attraction-card",
-        route: "#routes .route-card"
-      }[type];
+  region: ".region-card",
+  place: ".attraction-card",
+  route: "#routes .route-card",
+  unusual: ".unusual-card"
+}[type];
 
       card = findCard(doc, selector);
     }
@@ -281,8 +286,8 @@
 
     const title = titleOf(card);
     const text = card.querySelector(
-      ".city-info p, .region-info p, .card-info p, .route-body p"
-    )?.textContent.trim();
+  ".city-info p, .region-info p, .card-info p, .route-body p, .unusual-info p"
+)?.textContent.trim();
 
     const shortText = card.querySelector(
       ".city-meta span"
@@ -306,13 +311,14 @@
 
     back.href = backFile;
 
-    back.textContent = {
-      city: "← Все города",
-      region: "← Все регионы",
-      place: "← Все места",
-      route: "← Все маршруты",
-      direction: "← Каталог направлений"
-    }[type];
+   back.textContent = {
+  city: "← Все города",
+  region: "← Все регионы",
+  place: "← Все места",
+  route: "← Все маршруты",
+  direction: "← Каталог направлений",
+  unusual: "← Необычная Россия"
+}[type];
 
     const locationText = card.querySelector(".location")
       ?.textContent.trim() || "";
