@@ -283,12 +283,12 @@
         return;
       }
 
-      map.on("load", () => {
-        ready = true;
-        status.textContent =
-          "Выберите точку А: нажмите на дорогу на карте.";
-        updateButtons();
-      });
+     map.on("styleload", () => {
+  ready = true;
+  status.textContent =
+    "Выберите точку А: нажмите на дорогу на карте.";
+  updateButtons();
+});
 
       map.on("error", (event) => {
         console.error("Ошибка 2ГИС:", event);
