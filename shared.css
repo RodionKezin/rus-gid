@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+:root{--rg-ink:#17213f;--rg-blue:#3264ff;--rg-violet:#6848ea;--rg-gold:#ffc94a;--rg-bg:#f4f6fc;--rg-muted:#68758f;--rg-line:#e7ebf4}
+html{scroll-behavior:smooth}body{font-family:'Manrope',Arial,sans-serif!important;color:var(--rg-ink)}
+.rg-site-header{position:relative;z-index:1000;width:100%;background:rgba(255,255,255,.98);border-bottom:1px solid var(--rg-line);box-shadow:0 4px 18px rgba(23,33,63,.035)}
+.rg-header-inner{width:min(1240px,calc(100% - 40px));min-height:76px;margin:0 auto;display:flex;align-items:center;gap:20px}
+.rg-brand{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--rg-ink);text-decoration:none!important;font-weight:800}
+.rg-brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,var(--rg-blue),var(--rg-violet));box-shadow:0 5px 14px rgba(50,100,255,.22);color:#fff}.rg-brand-mark span{font-size:23px;line-height:1;transform:translateY(-1px)}
+.rg-brand-name{font-size:20px;letter-spacing:-.7px;white-space:nowrap}.rg-brand-name span{color:var(--rg-blue)}
+.rg-nav{display:flex;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0}.rg-nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 8px;border-radius:12px;color:#53617e!important;font-size:12px;font-weight:800;text-decoration:none!important;white-space:nowrap;transition:background .18s,color .18s}.rg-nav a:hover,.rg-nav a.active,.rg-nav a[aria-current=page]{background:#edf2ff;color:var(--rg-blue)!important}
+.rg-header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.rg-favorite-link{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--rg-line);border-radius:13px;background:#fff;color:var(--rg-ink)!important;font:800 12px 'Manrope',sans-serif;text-decoration:none!important;cursor:pointer}.rg-counter{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#f04470;color:#fff;font-size:11px}.rg-menu-button{display:none;width:40px;height:40px;border:1px solid var(--rg-line);border-radius:12px;background:#fff;color:var(--rg-ink);font-size:20px;cursor:pointer}
+.rg-site-footer{margin-top:64px;padding:48px 0 22px;background:#17213f;color:#fff}.rg-footer-inner{width:min(1180px,calc(100% - 40px));margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px}.rg-brand-footer{color:#fff!important}.rg-brand-footer .rg-brand-name{color:#fff}.rg-brand-footer .rg-brand-name span{color:#8faaff}.rg-footer-brand p{max-width:290px;margin:16px 0 0;color:#c4cde0;font-size:13px;line-height:1.75}.rg-footer-column h2{margin:4px 0 15px;color:#fff;font:800 13px 'Manrope',sans-serif}.rg-footer-column .footer-links{display:flex;flex-direction:column;gap:10px}.rg-footer-column .footer-links a{color:#c4cde0!important;font-size:12px;text-decoration:none!important;line-height:1.5}.rg-footer-column .footer-links a:hover{color:#fff!important;text-decoration:underline!important}.rg-footer-bottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);color:#aebbd3;font-size:11px}.rg-footer-bottom a{color:#dce5f7;text-decoration:none}
+.rg-site-header a:focus-visible,.rg-site-footer a:focus-visible,.rg-menu-button:focus-visible,.rg-favorite-link:focus-visible{outline:3px solid #ffc94a;outline-offset:3px}
+@media(max-width:1100px){.rg-header-inner{gap:12px}.rg-nav{gap:1px}.rg-nav a{padding:9px 6px;font-size:11px}.rg-brand-name{font-size:18px}.rg-favorite-link{padding:9px}}
+@media(max-width:900px){.rg-header-inner{min-height:68px;flex-wrap:wrap;justify-content:space-between;padding:10px 0}.rg-menu-button{display:inline-grid;place-items:center}.rg-nav{display:none;order:3;flex:0 0 100%;align-items:stretch;justify-content:flex-start;flex-wrap:wrap;padding:8px 0 12px}.rg-nav.open{display:flex}.rg-nav a{font-size:13px;padding:10px 12px}.rg-header-actions{margin-left:auto}.rg-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.rg-footer-brand{grid-column:1/-1}}
+@media(max-width:560px){.rg-header-inner,.rg-footer-inner{width:calc(100% - 28px)}.rg-brand-mark{width:35px;height:35px;border-radius:12px}.rg-brand-name{font-size:18px}.rg-favorite-link{font-size:0;padding:9px 10px}.rg-favorite-link span:first-child{font-size:0}.rg-favorite-link span:first-child::first-letter{font-size:18px}.rg-footer-inner{grid-template-columns:1fr 1fr;gap:22px 16px}.rg-footer-brand{grid-column:1/-1}.rg-footer-bottom{flex-direction:column}.rg-site-footer{margin-top:42px;padding-top:36px}}
+
+/* ==========================================================
+   RUS GID — ATMOSPHERIC REDESIGN v2
+   Editorial travel identity: warm, tactile, lively, restrained.
+   ========================================================== */
+:root{
+  --rg-ink:#18332f;--rg-deep:#102824;--rg-green:#176b5d;--rg-green-2:#2b8875;
+  --rg-mint:#e5f0e9;--rg-paper:#f7f5ef;--rg-white:#fffefa;--rg-sand:#e9e2d5;
+  --rg-muted:#74827b;--rg-line:rgba(24,51,47,.12);--rg-gold:#dcae5b;
+  --rg-shadow:0 18px 50px rgba(22,49,43,.10);--rg-shadow-hover:0 28px 65px rgba(22,49,43,.17);
+  --rg-radius:24px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:var(--rg-paper)!important;color:var(--rg-ink)!important;font-family:'Manrope',sans-serif!important;overflow-x:hidden}
+body::selection{background:#c5dfd1;color:var(--rg-deep)}
+a,button,input,select{ -webkit-tap-highlight-color:transparent }
+button,a{transition:color .25s ease,background .25s ease,border-color .25s ease,transform .3s cubic-bezier(.2,.75,.25,1),box-shadow .3s ease}
+img{max-width:100%}
+
+/* Shared header */
+.rg-site-header{position:sticky!important;top:0;background:rgba(250,249,244,.88)!important;border-bottom:1px solid rgba(24,51,47,.09)!important;box-shadow:0 8px 30px rgba(18,40,35,.035)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.rg-header-inner{width:min(1320px,calc(100% - 64px))!important;min-height:78px!important;gap:26px!important}
+.rg-brand{gap:12px!important}.rg-brand-mark{width:42px!important;height:42px!important;border-radius:15px!important;background:linear-gradient(145deg,#1b7667,#10483f)!important;box-shadow:0 8px 20px rgba(23,107,93,.22)!important;color:#f8dfaa!important}
+.rg-brand-mark span{font-size:24px!important}.rg-brand-name{font-size:21px!important;letter-spacing:-.8px!important;color:var(--rg-ink)!important}.rg-brand-name span{color:var(--rg-green)!important}
+.rg-nav{gap:4px!important}.rg-nav a{padding:11px 12px!important;border-radius:999px!important;color:#53655e!important;font-size:12px!important;font-weight:800!important;transition:all .25s ease!important}
+.rg-nav a:hover,.rg-nav a.active,.rg-nav a[aria-current=page]{background:#e5efe9!important;color:var(--rg-green)!important;transform:translateY(-1px)}
+.rg-favorite-link{border:1px solid var(--rg-line)!important;border-radius:999px!important;background:rgba(255,254,250,.8)!important;color:var(--rg-ink)!important;padding:11px 16px!important;box-shadow:0 4px 14px rgba(20,45,39,.04)}
+.rg-favorite-link:hover{border-color:rgba(23,107,93,.35)!important;background:white!important;transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,45,39,.09)}
+.rg-counter{background:var(--rg-green)!important}
+.rg-menu-button{border-color:var(--rg-line)!important;background:var(--rg-white)!important;color:var(--rg-green)!important}
+
+/* Type and page rhythm */
+h1,h2,h3,.hero h1,.section-head h2,.cover-title{color:var(--rg-ink)}
+h1{letter-spacing:-.055em!important}h2{letter-spacing:-.035em}
+.container{width:min(1280px,calc(100% - 64px))!important}
+.content,.section{padding-top:76px!important;padding-bottom:88px!important}
+.label,.eyebrow,.kicker,.section-kicker{color:#b47b35!important;letter-spacing:.16em!important;font-size:10px!important;font-weight:900!important}
+
+/* Shared page hero — soft atmospheric light and visual depth */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#eaf1eb 0%,#f6f1e6 52%,#f3e7d2 100%)!important}
+.hero::before{content:"";position:absolute;z-index:-1;width:520px;height:520px;right:-100px;top:-245px;border-radius:50%;background:radial-gradient(circle,rgba(220,174,91,.30),rgba(220,174,91,0) 68%);pointer-events:none}
+.hero::after{content:"";position:absolute;z-index:-1;width:380px;height:380px;right:18%;bottom:-285px;border:1px solid rgba(23,107,93,.14);border-radius:50%;box-shadow:0 0 0 35px rgba(23,107,93,.025),0 0 0 75px rgba(23,107,93,.02);pointer-events:none}
+.hero h1{max-width:900px!important;font-family:'Playfair Display',Georgia,serif!important;font-size:clamp(46px,6.3vw,82px)!important;line-height:1.02!important;letter-spacing:-.045em!important;font-weight:700!important}
+.hero-text,.hero-copy,.intro,.description{color:#697a72!important;line-height:1.8!important}
+.search-box,.search,.tools,.panel{border:1px solid rgba(24,51,47,.10)!important;border-radius:20px!important;background:rgba(255,254,250,.88)!important;box-shadow:0 16px 42px rgba(23,52,45,.08)!important;backdrop-filter:blur(12px)}
+.search-box input,.search input,.field input,.field select,.field textarea{font:inherit!important;color:var(--rg-ink)!important}
+.search-box button,.primary-button,.hero-actions a,.hero-actions button{background:linear-gradient(135deg,#1c7768,#145548)!important;color:#fff!important;border:0!important;border-radius:14px!important;box-shadow:0 9px 20px rgba(23,107,93,.19)!important}
+.search-box button:hover,.primary-button:hover,.hero-actions a:hover,.hero-actions button:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(23,107,93,.25)!important}
+
+/* Editorial cards, filters and catalog grids */
+.city-card,.region-card,.attraction-card,.food-card,.category-card,.card,.route-card,.unusual-card{border:1px solid rgba(24,51,47,.10)!important;border-radius:22px!important;background:var(--rg-white)!important;box-shadow:0 8px 25px rgba(24,51,47,.055)!important;overflow:hidden;transition:transform .38s cubic-bezier(.2,.75,.25,1),box-shadow .38s,border-color .3s!important}
+.city-card:hover,.region-card:hover,.attraction-card:hover,.food-card:hover,.category-card:hover,.card:hover,.route-card:hover,.unusual-card:hover{transform:translateY(-7px)!important;box-shadow:var(--rg-shadow-hover)!important;border-color:rgba(23,107,93,.22)!important}
+.city-card img,.region-card img,.attraction-card img,.food-card img,.category-card img{transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .6s!important}
+.city-card:hover img,.region-card:hover img,.attraction-card:hover img,.food-card:hover img,.category-card:hover img{transform:scale(1.045);filter:saturate(1.08)}
+.city-info,.region-info,.card-info,.food-details{padding:22px!important}
+.city-info h2,.region-info h2,.card-info h2{font-family:'Playfair Display',Georgia,serif!important;font-size:25px!important;letter-spacing:-.025em!important}
+.city-info p,.region-info p,.card-info p,.food-details p{color:#74827b!important;line-height:1.7!important}
+.city-link,.region-link,.card-link,.map-link,.map-link a{color:var(--rg-green)!important;font-weight:900!important}
+.filters,.filter,.filters button,.chip,.chips button{gap:9px}
+.filter,.filters button,.chip,.chips button{border:1px solid rgba(24,51,47,.13)!important;border-radius:999px!important;background:rgba(255,254,250,.85)!important;color:#5e7168!important;padding:10px 16px!important;font-weight:800!important}
+.filter.active,.filters button.active,.filter:hover,.filters button:hover,.chip:hover,.chips button:hover{background:var(--rg-green)!important;border-color:var(--rg-green)!important;color:white!important;box-shadow:0 7px 18px rgba(23,107,93,.16)}
+
+/* Home page — cinematic hero and editorial sections */
+.index-page .hero,.hero:has(.hero-slides){min-height:680px!important;display:flex;align-items:center;padding:80px 0 70px!important}
+.hero:has(.hero-slides)::before{display:none}
+.hero-slides,.hero-slide{position:absolute;inset:0}
+.hero-slide{background-position:center!important;background-size:cover!important;transition:opacity 1.2s ease,transform 8s ease!important}
+.hero-slide.active{transform:scale(1.035)}
+.hero-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,28,27,.76) 0%,rgba(8,28,27,.49) 47%,rgba(8,28,27,.12) 100%),linear-gradient(0deg,rgba(8,28,27,.48),transparent 46%)}
+.hero-content{position:relative;z-index:2;width:min(1280px,calc(100% - 64px))!important;margin:auto!important}
+.hero h1{color:#fff!important;text-shadow:0 5px 30px rgba(0,0,0,.2)}
+.hero h1 span{color:#e8c27e!important}
+.hero-copy,.hero-content p{color:rgba(255,255,255,.86)!important}
+.hero .eyebrow,.hero .section-kicker{color:#f0cf92!important}
+.hero .search-panel,.hero .search-box,.hero form{background:rgba(255,254,250,.94)!important;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 20px 55px rgba(0,0,0,.20)!important}
+.hero-stats{border-top:1px solid rgba(255,255,255,.24)!important}
+.hero-stats strong,.hero-stats b{color:#fff!important}
+.section-head h2,.section h2{font-family:'Playfair Display',Georgia,serif!important;font-size:clamp(30px,4vw,48px)!important;line-height:1.1!important}
+.city-grid{gap:22px!important}
+.city-card{position:relative}
+.city-card img{height:220px!important}
+
+/* City / region pages: balanced composition, no empty right half */
+body:has(.city-grid) .hero,body:has(.region-grid) .hero,body:has(.attraction-grid) .hero{padding:82px 0 72px!important;min-height:430px}
+body:has(.city-grid) .hero .container,body:has(.region-grid) .hero .container,body:has(.attraction-grid) .hero .container{position:relative;z-index:1}
+body:has(.city-grid) .hero::before,body:has(.region-grid) .hero::before{width:560px;height:560px;right:4%;top:-210px;background:radial-gradient(circle,rgba(216,173,103,.30),rgba(216,173,103,0) 68%)}
+body:has(.city-grid) .hero::after{right:7%;bottom:-250px;width:440px;height:440px}
+body:has(.city-grid) .hero h1,body:has(.region-grid) .hero h1{max-width:720px!important;font-size:clamp(44px,5.5vw,70px)!important}
+body:has(.city-grid) .search-box{max-width:760px!important}
+.city-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:22px!important}
+.city-card img{height:205px!important}
+
+/* Routes and food: cinematic cover cards */
+.cover-title{font-family:'Playfair Display',Georgia,serif!important;letter-spacing:-.035em!important}
+.cover-forest,.cover-green,.cover-night,.cover-sea,.cover-warm,.cover-east,.cover-honey,.cover-north{position:relative;overflow:hidden}
+.cover-forest::after,.cover-green::after,.cover-night::after,.cover-sea::after,.cover-warm::after,.cover-east::after,.cover-honey::after,.cover-north::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,29,27,.60),rgba(9,29,27,0) 70%);pointer-events:none}
+.route-card:hover .cover-forest,.food-card:hover .food-cover{transform:scale(1.02)}
+
+/* Housing, planner, info pages */
+.owner-section,.light{background:#edf2e9!important;border-radius:28px!important}
+.owner-photo img{border-radius:24px!important;box-shadow:var(--rg-shadow)}
+.category-card{min-height:220px}
+.panel,.result-panel,.breakdown,.notice,.card{border-radius:22px!important}
+.result-panel{background:linear-gradient(145deg,#eaf2e9,#f7f1e5)!important;border:1px solid rgba(23,107,93,.13)!important}
+.button,.back-link{border-radius:999px!important}
+
+/* Map — keep functional controls readable, refine only the shell */
+.map-search,.search-results,.place-details{border-color:rgba(24,51,47,.12)!important;border-radius:18px!important;box-shadow:0 12px 35px rgba(20,45,39,.12)!important}
+.place-actions button,.route-modes button,.category-chip{border-radius:999px!important}
+
+/* Chat launcher */
+.chat-launcher{border-radius:18px!important;background:linear-gradient(135deg,#1b7667,#10483f)!important;box-shadow:0 14px 35px rgba(17,74,64,.28)!important}
+.chat-window{border-radius:22px!important;box-shadow:0 25px 70px rgba(15,42,36,.22)!important;overflow:hidden}
+
+/* Entrance motion: restrained and respects reduced-motion preference */
+@keyframes rg-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rg-soft-pulse{0%,100%{box-shadow:0 0 0 0 rgba(23,107,93,.0)}50%{box-shadow:0 0 0 8px rgba(23,107,93,.045)}}
+.hero .container,.hero-content{animation:rg-rise .85s cubic-bezier(.2,.7,.25,1) both}
+.city-card,.region-card,.attraction-card,.food-card,.category-card{animation:rg-rise .65s cubic-bezier(.2,.7,.25,1) both}
+.city-card:nth-child(2),.region-card:nth-child(2),.attraction-card:nth-child(2),.food-card:nth-child(2){animation-delay:.06s}
+.city-card:nth-child(3),.region-card:nth-child(3),.attraction-card:nth-child(3),.food-card:nth-child(3){animation-delay:.12s}
+.city-card:nth-child(4),.region-card:nth-child(4),.attraction-card:nth-child(4),.food-card:nth-child(4){animation-delay:.18s}
+.rg-brand-mark{animation:rg-soft-pulse 5s ease-in-out infinite}
+:focus-visible{outline:3px solid rgba(220,174,91,.8)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:1100px){.rg-header-inner{width:calc(100% - 36px)!important}.rg-nav a{padding:9px 8px!important}.city-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:900px){.rg-header-inner{width:calc(100% - 32px)!important}.rg-nav.open{background:rgba(250,249,244,.98)!important;border-top:1px solid var(--rg-line)}.container{width:calc(100% - 36px)!important}.hero:has(.hero-slides){min-height:650px!important}.hero-content{width:calc(100% - 36px)!important}.city-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.content,.section{padding-top:54px!important;padding-bottom:64px!important}}
+@media(max-width:560px){.rg-header-inner{min-height:66px!important}.rg-brand-mark{width:37px!important;height:37px!important}.hero h1{font-size:clamp(38px,11vw,54px)!important;letter-spacing:-.045em!important}.hero:has(.hero-slides){min-height:620px!important;padding:64px 0 48px!important}.hero-slide::after{background:linear-gradient(90deg,rgba(8,28,27,.68),rgba(8,28,27,.25)),linear-gradient(0deg,rgba(8,28,27,.52),transparent 65%)}.city-grid{grid-template-columns:1fr!important;gap:17px!important}.city-card img{height:220px!important}.city-info,.region-info,.card-info,.food-details{padding:19px!important}.search-box,.search{flex-direction:column!important}.search-box button{width:100%}.rg-site-footer{margin-top:44px!important}}

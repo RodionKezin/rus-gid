@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Необычные места России: арт-парки, природные достопримечательности и идеи для путешествий." name="description"/>
+<title>Необычная Россия — Рус Гид</title>
+<style>
+    :root {
+      --ink: #17213f;
+      --muted: #68738f;
+      --line: #e8ecf4;
+      --blue: #2367ff;
+      --violet: #7047eb;
+      --soft: #f6f8fc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--soft);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -80px;
+      left: 16px;
+      z-index: 20;
+      padding: 12px;
+      background: white;
+      color: var(--blue);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .site-header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 18px 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      color: var(--blue);
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav a {
+      padding: 8px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav a:hover,
+    .nav a[aria-current="page"] {
+      color: var(--blue);
+      background: #eef3ff;
+    }
+
+    .hero {
+      padding: 72px 0;
+      background: linear-gradient(125deg, #17213f, #483388);
+      color: white;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #ffe18a;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(38px, 7vw, 68px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+    }
+
+    .hero-copy {
+      max-width: 650px;
+      margin: 0;
+      color: #e0dff2;
+      font-size: 18px;
+    }
+
+    .catalog {
+      padding: 42px 0 72px;
+    }
+
+    .search-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .search {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: 1px solid #d9dfec;
+      border-radius: 15px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .filter {
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .filter[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: white;
+    }
+
+    .results-count {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .unusual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .unusual-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 12px 30px rgba(33, 53, 106, .06);
+    }
+
+    .card-cover {
+      display: grid;
+      place-items: center;
+      height: 190px;
+      font-size: 62px;
+    }
+
+    .cover-art {
+      background: linear-gradient(135deg, #ebddff, #d7e6ff);
+    }
+
+    .cover-nature {
+      background: linear-gradient(135deg, #caf1e8, #cde4ff);
+    }
+
+    .cover-park {
+      background: linear-gradient(135deg, #ffe6ba, #ffd9df);
+    }
+
+    .unusual-info {
+      padding: 22px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #eef3ff;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .unusual-card h2 {
+      margin: 14px 0 8px;
+      font-size: 23px;
+      line-height: 1.25;
+    }
+
+    .location {
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .unusual-info p {
+      margin: 0;
+      color: #52607a;
+      font-size: 14px;
+    }
+
+    .card-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .empty {
+      padding: 30px;
+      border: 1px dashed #c8d0e2;
+      border-radius: 18px;
+      background: white;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .notice {
+      margin: 28px 0 0;
+      padding: 18px 20px;
+      border: 1px solid #f3dda3;
+      border-radius: 16px;
+      background: #fff8e5;
+      color: #705b2b;
+      font-size: 14px;
+    }
+
+    .site-footer {
+      padding: 25px 0;
+      background: var(--ink);
+      color: #c1cbe1;
+      font-size: 14px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 950px) {
+      .unusual-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .container {
+        width: calc(100% - 28px);
+      }
+
+      .hero {
+        padding: 48px 0;
+      }
+
+      .hero-copy {
+        font-size: 16px;
+      }
+
+      .unusual-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav a {
+        padding: 7px 9px;
+      }
+    }
+  </style>
+<link href="shared.css" rel="stylesheet"/></head>
+<body>
+<a class="skip-link" href="#main-content">К содержимому</a>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a aria-current="page" class="active" href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<main id="main-content">
+<section class="hero">
+<div class="container">
+<p class="eyebrow">Идеи за пределами привычного</p>
+<h1>Необычная Россия</h1>
+<p class="hero-copy">
+          Арт-парки, необычные ландшафты и места,
+          ради которых хочется придумать новую поездку.
+        </p>
+</div>
+</section>
+<section aria-label="Каталог необычных мест" class="catalog">
+<div class="container">
+<label class="search-label" for="unusual-search">
+          Найти место или регион
+        </label>
+<input autocomplete="off" class="search" id="unusual-search" placeholder="Например: Карелия или арт-парк" type="search"/>
+<div aria-label="Категории мест" class="filters" role="group">
+<button aria-pressed="true" class="filter" data-category="all" type="button">
+            Все места
+          </button>
+<button aria-pressed="false" class="filter" data-category="art" type="button">
+            Арт-пространства
+          </button>
+<button aria-pressed="false" class="filter" data-category="nature" type="button">
+            Природа
+          </button>
+<button aria-pressed="false" class="filter" data-category="park" type="button">
+            Тематические парки
+          </button>
+</div>
+<p aria-live="polite" class="results-count" id="results-count" role="status"></p>
+<div class="unusual-grid">
+<article class="unusual-card" data-category="art">
+<div aria-hidden="true" class="card-cover cover-art">🎨</div>
+<div class="unusual-info">
+<span class="tag">Арт-пространство</span>
+<h2>Никола-Ленивец</h2>
+<div class="location">
+                Калужская область, деревня Никола-Ленивец
+              </div>
+<p>
+                Арт-парк с произведениями современного искусства
+                и архитектуры в природном ландшафте.
+              </p>
+<a class="card-link" href="details.html?type=unusual&amp;name=Никола-Ленивец">
+                Подробнее →
+              </a>
+</div>
+</article>
+<article class="unusual-card" data-category="nature">
+<div aria-hidden="true" class="card-cover cover-nature">🏞️</div>
+<div class="unusual-info">
+<span class="tag">Природа и история</span>
+<h2>Мраморный каньон Рускеала</h2>
+<div class="location">
+                Республика Карелия, посёлок Рускеала
+              </div>
+<p>
+                Мраморный каньон в горном парке «Рускеала»:
+                скальные берега и озеро на месте бывшего карьера.
+              </p>
+<a class="card-link" href="details.html?type=unusual&amp;name=Мраморный%20каньон%20Рускеала">
+                Подробнее →
+              </a>
+</div>
+</article>
+<article class="unusual-card" data-category="park">
+<div aria-hidden="true" class="card-cover cover-park">🐉</div>
+<div class="unusual-info">
+<span class="tag">Тематический парк</span>
+<h2>Кудыкина гора</h2>
+<div class="location">
+                Липецкая область, Задонский район, село Каменка
+              </div>
+<p>
+                Парк с названием из известного выражения.
+                Он открылся в селе Каменка Липецкой области
+                в 2007 году.
+              </p>
+<a class="card-link" href="details.html?type=unusual&amp;name=Кудыкина%20гора">
+                Подробнее →
+              </a>
+</div>
+</article>
+</div>
+<p class="empty" hidden="" id="empty-results">
+          По вашему запросу ничего не найдено.
+          Попробуйте другое название или категорию.
+        </p>
+<p class="notice">
+          Каталог пополняется. Перед поездкой уточняйте
+          расписание, стоимость посещения и условия доступа
+          на официальных ресурсах выбранного места.
+        </p>
+</div>
+</section>
+</main>
+<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer>
+<script>
+    (() => {
+      "use strict";
+
+      const input = document.getElementById("unusual-search");
+      const buttons = [...document.querySelectorAll(".filter")];
+      const cards = [...document.querySelectorAll(".unusual-card")];
+      const count = document.getElementById("results-count");
+      const empty = document.getElementById("empty-results");
+
+      let selectedCategory = "all";
+
+      function normalize(value) {
+        return value
+          .normalize("NFKC")
+          .toLocaleLowerCase("ru")
+          .replace(/ё/g, "е")
+          .replace(/[‑–—]/g, "-")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      const searchableCards = cards.map((card) => ({
+        card,
+        text: normalize(card.textContent)
+      }));
+
+      function applyFilters() {
+        const query = normalize(input.value);
+        let visibleCount = 0;
+
+        searchableCards.forEach(({ card, text }) => {
+          const matchesCategory =
+            selectedCategory === "all" ||
+            card.dataset.category === selectedCategory;
+
+          const matchesSearch = text.includes(query);
+          const visible = matchesCategory && matchesSearch;
+
+          card.hidden = !visible;
+
+          if (visible) visibleCount++;
+        });
+
+        count.textContent = `Найдено мест: ${visibleCount}`;
+        empty.hidden = visibleCount > 0;
+      }
+
+      input.addEventListener("input", applyFilters);
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedCategory = button.dataset.category;
+
+          buttons.forEach((item) => {
+            item.setAttribute(
+              "aria-pressed",
+              String(item === button)
+            );
+          });
+
+          applyFilters();
+        });
+      });
+
+      applyFilters();
+    })();
+  </script>
+<script src="navigation.js"></script>
+<script defer="True" src="shared.js"></script></body>
+</html>
