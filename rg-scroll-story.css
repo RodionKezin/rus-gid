@@ -1,0 +1,442 @@
+/* Рус Гид — Scroll Story / Experiment 01
+   Isolated component styles. Existing site components are intentionally untouched. */
+:root {
+  --rg-story-header-offset: 76px;
+}
+
+main#main-content { overflow: visible; }
+
+.rg-story {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  background: #e8e7e0;
+}
+
+.rg-story-stage {
+  position: relative;
+  min-height: calc(100svh - var(--rg-story-header-offset));
+  height: calc(100svh - var(--rg-story-header-offset));
+  overflow: hidden;
+  background: #e8e7e0;
+  color: #17221f;
+  transform: translateZ(0);
+}
+
+.rg-story-topline,
+.rg-story-bottomline {
+  position: absolute;
+  z-index: 20;
+  right: clamp(22px, 4.3vw, 72px);
+  left: clamp(22px, 4.3vw, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  pointer-events: none;
+}
+
+.rg-story-topline {
+  top: 24px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.rg-story-signature i {
+  margin: 0 7px;
+  color: #c84b33;
+  font-style: normal;
+}
+
+.rg-story-instruction {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: currentColor;
+  opacity: .65;
+}
+
+.rg-story-scroll-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.rg-story-scenes {
+  position: absolute;
+  inset: 0;
+}
+
+.rg-story-scene {
+  --scene-bg: #e8e7e0;
+  --scene-ink: #17221f;
+  --scene-accent: #c84b33;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--scene-bg);
+  color: var(--scene-ink);
+  visibility: hidden;
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path, opacity;
+}
+
+.rg-story-scene[data-story-scene="1"] {
+  --scene-bg: #d4c9b4;
+  --scene-ink: #25251e;
+  --scene-accent: #a4462f;
+}
+
+.rg-story-scene[data-story-scene="2"] {
+  --scene-bg: #182226;
+  --scene-ink: #f0eee6;
+  --scene-accent: #d5dc8a;
+}
+
+.rg-story-scene.is-active {
+  visibility: visible;
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.rg-story-number {
+  position: absolute;
+  z-index: 0;
+  top: 7%;
+  left: 3.5%;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--scene-ink) 23%, transparent);
+  font: 900 clamp(180px, 26vw, 430px)/.75 Arial, sans-serif;
+  letter-spacing: -.11em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.rg-story-image {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  overflow: hidden;
+  background: #aaa;
+  will-change: transform, clip-path;
+}
+
+.rg-story-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.025);
+}
+
+.rg-story-image-main {
+  top: 13%;
+  left: 6.5%;
+  width: 54%;
+  height: 72%;
+  clip-path: inset(0);
+}
+
+.rg-story-image-main img {
+  object-position: center;
+}
+
+.rg-story-image-detail {
+  z-index: 4;
+  top: 18%;
+  right: 8%;
+  width: 24%;
+  height: 31%;
+  border: 7px solid var(--scene-bg);
+  transform: rotate(2.2deg);
+}
+
+.rg-story-image-detail img {
+  transform: scale(1.04);
+}
+
+.rg-story-image figcaption {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  left: 12px;
+  z-index: 2;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-shadow: 0 1px 8px rgba(0,0,0,.45);
+}
+
+.rg-story-copy {
+  position: absolute;
+  z-index: 6;
+  top: 31%;
+  right: 7.5%;
+  width: min(34%, 470px);
+  will-change: transform, opacity;
+}
+
+.rg-story-overline {
+  margin: 0 0 16px;
+  color: var(--scene-accent);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .17em;
+}
+
+.rg-story-overline span { padding: 0 5px; }
+
+.rg-story-copy h2 {
+  margin: 0;
+  color: var(--scene-ink) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(58px, 7.4vw, 124px) !important;
+  font-weight: 700 !important;
+  line-height: .82 !important;
+  letter-spacing: -.075em !important;
+  white-space: nowrap;
+}
+
+.rg-story-period { color: var(--scene-accent); }
+
+.rg-story-description {
+  max-width: 360px;
+  margin: 25px 0 22px;
+  color: var(--scene-ink);
+  font-size: clamp(13px, 1.12vw, 16px);
+  line-height: 1.65;
+  opacity: .8;
+}
+
+.rg-story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 42px;
+  padding: 0 0 7px;
+  border-bottom: 1px solid currentColor;
+  color: var(--scene-ink) !important;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .02em;
+  text-decoration: none !important;
+}
+
+.rg-story-link span {
+  color: var(--scene-accent);
+  font-size: 18px;
+  transition: transform .2s ease;
+}
+
+.rg-story-link:hover span { transform: translate(3px, -3px); }
+
+.rg-story-caption {
+  position: absolute;
+  z-index: 5;
+  bottom: 12%;
+  left: 6.5%;
+  color: var(--scene-ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  opacity: .72;
+}
+
+.rg-story-bottomline { bottom: 22px; }
+
+.rg-story-progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: auto;
+}
+
+.rg-story-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+  opacity: .48;
+  transition: opacity .25s ease;
+}
+
+.rg-story-step span {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.rg-story-step i {
+  display: block;
+  width: clamp(24px, 4vw, 58px);
+  height: 2px;
+  overflow: hidden;
+  background: currentColor;
+  opacity: .42;
+}
+
+.rg-story-step.is-active { opacity: 1; }
+.rg-story-step.is-active i { opacity: 1; }
+
+.rg-story-footer-note {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .13em;
+  opacity: .65;
+}
+
+/* GSAP enhances the story; this CSS state is also the no-JS fallback. */
+.rg-story.is-static .rg-story-stage {
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.rg-story.is-static .rg-story-topline,
+.rg-story.is-static .rg-story-bottomline {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  padding: 20px clamp(22px, 4.3vw, 72px);
+}
+.rg-story.is-static .rg-story-scenes { position: static; display: grid; }
+.rg-story.is-static .rg-story-scene {
+  position: relative;
+  display: block;
+  min-height: 680px;
+  height: min(780px, 100svh);
+  visibility: visible;
+  opacity: 1;
+  clip-path: none;
+}
+
+/* The pinned story can also change the navigation's contrast for its final scene. */
+body.rg-story-theme-dark .rg-site-header {
+  background: rgba(24, 34, 38, .94) !important;
+  border-bottom-color: rgba(255,255,255,.15) !important;
+  box-shadow: 0 6px 24px rgba(0,0,0,.12) !important;
+}
+body.rg-story-theme-dark .rg-brand,
+body.rg-story-theme-dark .rg-brand-name,
+body.rg-story-theme-dark .rg-nav a {
+  color: #f0eee6 !important;
+}
+body.rg-story-theme-dark .rg-brand-name span { color: #d5dc8a !important; }
+body.rg-story-theme-dark .rg-nav a:hover,
+body.rg-story-theme-dark .rg-nav a.active,
+body.rg-story-theme-dark .rg-nav a[aria-current="page"] {
+  background: rgba(255,255,255,.12) !important;
+  color: #d5dc8a !important;
+}
+body.rg-story-theme-dark .rg-favorite-link,
+body.rg-story-theme-dark .rg-menu-button {
+  color: #f0eee6 !important;
+  background: rgba(255,255,255,.08) !important;
+  border-color: rgba(255,255,255,.2) !important;
+}
+
+@media (max-width: 980px) and (min-width: 761px) {
+  .rg-story-copy { right: 5%; width: 37%; }
+  .rg-story-copy h2 { font-size: clamp(54px, 7vw, 86px) !important; }
+  .rg-story-image-main { left: 4%; width: 55%; }
+  .rg-story-image-detail { right: 5%; width: 25%; }
+  .rg-story-description { font-size: 13px; }
+}
+
+@media (max-width: 760px) {
+  .rg-story { margin: 0; }
+  .rg-story-stage {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    transform: none;
+  }
+  .rg-story-topline,
+  .rg-story-bottomline {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    padding: 18px 20px;
+  }
+  .rg-story-topline { align-items: flex-start; }
+  .rg-story-instruction { max-width: 45%; font-size: 8px; line-height: 1.4; }
+  .rg-story-scenes { position: static; display: grid; }
+  .rg-story-scene,
+  .rg-story.is-static .rg-story-scene {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+    height: auto;
+    padding: 24px 20px 30px;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    gap: 0;
+    visibility: visible;
+    opacity: 1;
+    clip-path: none;
+    overflow: hidden;
+  }
+  .rg-story-number {
+    top: 24px;
+    left: 8px;
+    font-size: clamp(150px, 48vw, 230px);
+  }
+  .rg-story-image-main {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: calc(100% - 32px);
+    height: 54vw;
+    min-height: 210px;
+    max-height: 330px;
+    grid-row: 1;
+  }
+  .rg-story-image-detail {
+    top: auto;
+    right: 0;
+    bottom: 36%;
+    width: 30%;
+    height: 27vw;
+    min-height: 98px;
+    border-width: 5px;
+    transform: rotate(2deg);
+  }
+  .rg-story-copy {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 30px;
+    grid-row: 2;
+  }
+  .rg-story-copy h2 {
+    font-size: clamp(54px, 16vw, 86px) !important;
+    white-space: normal;
+  }
+  .rg-story-description { max-width: 520px; margin: 17px 0; font-size: 14px; }
+  .rg-story-caption { display: none; }
+  .rg-story-bottomline { padding: 16px 20px 22px; }
+  .rg-story-step i { width: 32px; }
+  .rg-story-footer-note { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-story *, .rg-story *::before, .rg-story *::after { transition: none !important; animation: none !important; }
+}
