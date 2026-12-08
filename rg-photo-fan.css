@@ -1,0 +1,310 @@
+/* Рус Гид — photo fan / Experiment 02
+   One isolated interaction component. No global typography or site resets. */
+.rg-photo-fan {
+  --fan-ink: #171b19;
+  --fan-muted: #696f68;
+  --fan-paper: #eeeee8;
+  --fan-accent: #c74831;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(62px, 8vw, 112px) 0 clamp(54px, 7vw, 96px);
+  background: var(--fan-paper);
+  color: var(--fan-ink);
+}
+
+.rg-fan-shell {
+  width: min(1320px, calc(100% - 52px));
+  margin-inline: auto;
+}
+
+.rg-fan-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
+  align-items: end;
+  column-gap: 36px;
+  margin: 0 0 10px;
+}
+
+.rg-fan-kicker {
+  grid-column: 1 / -1;
+  margin: 0 0 20px;
+  color: var(--fan-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+.rg-fan-kicker span { padding: 0 6px; color: var(--fan-accent); }
+
+.rg-fan-heading h2 {
+  margin: 0;
+  color: var(--fan-ink) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(42px, 6.2vw, 88px) !important;
+  font-weight: 500 !important;
+  line-height: .91 !important;
+  letter-spacing: -.065em !important;
+}
+.rg-fan-heading h2 em { color: var(--fan-accent); font-weight: 500; }
+
+.rg-fan-intro {
+  max-width: 330px;
+  margin: 0 0 5px;
+  color: var(--fan-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.rg-fan-stage {
+  position: relative;
+  min-height: clamp(390px, 43vw, 520px);
+  margin: 8px auto 0;
+  overflow: visible;
+}
+
+.rg-fan-stack {
+  position: absolute;
+  inset: 0;
+  perspective: 1300px;
+}
+
+.rg-fan-card {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: clamp(170px, 17vw, 218px);
+  aspect-ratio: 3 / 4;
+  margin: clamp(-145px, -11.34vw, -113px) 0 0 clamp(-109px, -8.5vw, -85px);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transform: translate3d(0, 16px, 0) rotate(0deg) scale(.86);
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 86%;
+  will-change: transform, opacity;
+  transition: filter .25s ease;
+}
+
+/* Graceful layout when GSAP is blocked: a static, fully visible fan. */
+.rg-photo-fan:not(.rg-fan-gsap) .rg-fan-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(var(--fan-x), var(--fan-y), 0) rotate(var(--fan-r));
+  transition: transform .85s cubic-bezier(.2,.75,.2,1), filter .25s ease;
+}
+.rg-fan-card:nth-child(1) { --fan-x: -330px; --fan-y: 21px; --fan-r: -13deg; z-index: 1; }
+.rg-fan-card:nth-child(2) { --fan-x: -165px; --fan-y: -3px; --fan-r: -7deg; z-index: 2; }
+.rg-fan-card:nth-child(3) { --fan-x: 0px; --fan-y: -16px; --fan-r: 0deg; z-index: 3; }
+.rg-fan-card:nth-child(4) { --fan-x: 165px; --fan-y: -3px; --fan-r: 7deg; z-index: 2; }
+.rg-fan-card:nth-child(5) { --fan-x: 330px; --fan-y: 21px; --fan-r: 13deg; z-index: 1; }
+
+.rg-fan-card-inner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border: 5px solid #f8f7f1;
+  border-radius: 8px;
+  background: #b5b5ad;
+  box-shadow: 0 17px 36px rgba(20, 27, 23, .2);
+  transform: scale(1);
+  transition: transform .32s cubic-bezier(.2,.75,.2,1), box-shadow .32s ease;
+}
+
+.rg-fan-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+}
+.rg-fan-card:nth-child(1) img { object-position: 48% center; }
+.rg-fan-card:nth-child(2) img { object-position: 53% center; }
+.rg-fan-card:nth-child(3) img { object-position: center; }
+.rg-fan-card:nth-child(4) img { object-position: center; }
+.rg-fan-card:nth-child(5) img { object-position: 58% center; }
+
+.rg-fan-card-inner::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 15, 13, .72) 100%);
+  pointer-events: none;
+}
+.rg-fan-card-index,
+.rg-fan-card-name {
+  position: absolute;
+  z-index: 2;
+  left: 17px;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0,0,0,.3);
+}
+.rg-fan-card-index {
+  top: 17px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.rg-fan-card-name {
+  right: 14px;
+  bottom: 17px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 29px;
+  line-height: .95;
+  letter-spacing: -.045em;
+}
+
+.rg-fan-card.is-selected { z-index: 12 !important; filter: none; }
+.rg-fan-card.is-selected .rg-fan-card-inner,
+.rg-fan-card:focus-visible .rg-fan-card-inner {
+  box-shadow: 0 24px 48px rgba(20, 27, 23, .27);
+  transform: scale(1.045);
+}
+.rg-fan-card.is-selected img { transform: scale(1.055); }
+.rg-fan-card:focus-visible { outline: none; }
+.rg-fan-card:focus-visible .rg-fan-card-inner { outline: 3px solid var(--fan-accent); outline-offset: 5px; }
+
+.rg-fan-toggle {
+  position: absolute;
+  right: 3px;
+  bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 42px;
+  padding: 0 0 7px;
+  border: 0;
+  border-bottom: 1px solid rgba(23,27,25,.55);
+  background: transparent;
+  color: var(--fan-ink);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rg-fan-toggle span { color: var(--fan-accent); font-size: 17px; transition: transform .25s ease; }
+.rg-fan-toggle:hover span { transform: translate(3px,-3px); }
+
+.rg-fan-caption {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 22px;
+  width: min(850px, 100%);
+  margin: -3px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(23,27,25,.22);
+}
+.rg-fan-caption-index {
+  padding-top: 8px;
+  color: var(--fan-accent);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.rg-fan-caption-copy h3 {
+  margin: 0 0 7px;
+  color: var(--fan-ink) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: 32px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: -.04em !important;
+}
+.rg-fan-caption-copy p {
+  max-width: 470px;
+  margin: 0 0 8px;
+  color: var(--fan-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rg-fan-caption-copy small { color: #888d83; font-size: 10px; }
+.rg-fan-caption-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid currentColor;
+  color: var(--fan-ink) !important;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rg-fan-caption-link span { color: var(--fan-accent); font-size: 17px; }
+
+/* Collapsed state is an intentional control, not an accidental animation reset. */
+.rg-photo-fan.is-collapsed .rg-fan-card {
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(.86) !important;
+}
+.rg-photo-fan.is-collapsed .rg-fan-card:not(.is-selected) { filter: saturate(.78); }
+
+@media (max-width: 1050px) and (min-width: 761px) {
+  .rg-fan-card:nth-child(1) { --fan-x: -275px; }
+  .rg-fan-card:nth-child(2) { --fan-x: -138px; }
+  .rg-fan-card:nth-child(4) { --fan-x: 138px; }
+  .rg-fan-card:nth-child(5) { --fan-x: 275px; }
+}
+
+@media (max-width: 760px) {
+  .rg-photo-fan { padding: 60px 0 52px; }
+  .rg-fan-shell { width: min(100% - 36px, 600px); }
+  .rg-fan-heading { display: block; margin-bottom: 24px; }
+  .rg-fan-kicker { margin-bottom: 16px; }
+  .rg-fan-heading h2 { font-size: clamp(43px, 12vw, 68px) !important; }
+  .rg-fan-intro { max-width: 440px; margin-top: 17px; font-size: 13px; }
+  .rg-fan-stage {
+    min-height: 0;
+    margin: 0 -18px;
+    padding: 15px 18px 60px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(23,27,25,.35) transparent;
+  }
+  .rg-fan-stack {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    min-height: 320px;
+    perspective: none;
+  }
+  .rg-fan-card,
+  .rg-photo-fan:not(.rg-fan-gsap) .rg-fan-card,
+  .rg-photo-fan.is-collapsed .rg-fan-card {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex: 0 0 194px;
+    width: 194px;
+    height: 292px;
+    aspect-ratio: auto;
+    margin: 0;
+    opacity: 1;
+    visibility: visible;
+    transform: none !important;
+    transition: filter .25s ease;
+    scroll-snap-align: center;
+  }
+  .rg-fan-card-inner { transform: none !important; }
+  .rg-fan-card.is-selected .rg-fan-card-inner { transform: translateY(-7px) !important; }
+  .rg-fan-card img { transform: none !important; }
+  .rg-fan-toggle { position: sticky; left: calc(100% - 150px); bottom: 0; margin: 0 0 4px auto; }
+  .rg-fan-caption {
+    grid-template-columns: 58px minmax(0,1fr);
+    gap: 12px;
+    margin-top: 2px;
+    padding-top: 19px;
+  }
+  .rg-fan-caption-copy h3 { font-size: 29px !important; }
+  .rg-fan-caption-link { grid-column: 2; justify-self: start; margin-top: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-fan-card, .rg-fan-card-inner, .rg-fan-card img, .rg-fan-toggle span { transition: none !important; }
+}

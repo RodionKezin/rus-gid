@@ -1447,7 +1447,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 }
   </style>
 <link href="shared.css" rel="stylesheet"/>
-<link href="rg-scroll-story.css" rel="stylesheet"/></head>
+<link href="rg-scroll-story.css" rel="stylesheet"/><link href="rg-photo-fan.css" rel="stylesheet"/></head>
 <body>
 <a class="skip-link" href="#main-content">Перейти к содержанию</a>
 <header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a aria-current="page" class="active" href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><button aria-label="Показать избранное" class="rg-favorite-link" id="show-favorites" type="button"><span>♡ Избранное</span><span class="rg-counter" id="favorite-count">0</span></button><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
@@ -1581,6 +1581,61 @@ border-top: 1px solid rgba(255,255,255,.1);
         <button class="rg-story-step" type="button" data-story-go="2" aria-label="Показать главу 3: Камчатка"><span>03</span><i></i></button>
       </div>
       <span class="rg-story-footer-note" id="rg-story-status" aria-live="polite">01 / 03&nbsp;&nbsp; БАЙКАЛ</span>
+    </div>
+  </div>
+</section>
+<section class="rg-photo-fan" id="rg-photo-fan" aria-labelledby="rg-fan-title">
+  <div class="rg-fan-shell">
+    <div class="rg-fan-heading">
+      <p class="rg-fan-kicker">ФОТОАРХИВ <span>·</span> ПЯТЬ НАПРАВЛЕНИЙ</p>
+      <h2 id="rg-fan-title">Смотри ближе.<br><em>Выбирай дальше.</em></h2>
+      <p class="rg-fan-intro">Пять кадров из разных частей России. Нажми на снимок — он выйдет вперёд, а подпись расскажет, что именно попало в объектив.</p>
+    </div>
+
+    <div class="rg-fan-stage" id="rg-fan-stage">
+      <div class="rg-fan-stack" role="group" aria-label="Фотографии регионов России">
+        <button class="rg-fan-card is-selected" type="button" data-fan-card="0" aria-pressed="true" aria-label="Выбрать Байкал">
+          <span class="rg-fan-card-inner">
+            <img src="https://images.pexels.com/photos/33797089/pexels-photo-33797089.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Открытая вода Байкала и дальний берег" loading="lazy" />
+            <span class="rg-fan-card-index">01 / 05</span><span class="rg-fan-card-name">Байкал</span>
+          </span>
+        </button>
+        <button class="rg-fan-card" type="button" data-fan-card="1" aria-pressed="false" aria-label="Выбрать Алтай">
+          <span class="rg-fan-card-inner">
+            <img src="https://images.pexels.com/photos/8645576/pexels-photo-8645576.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Горное озеро отражает склоны Алтая" loading="lazy" />
+            <span class="rg-fan-card-index">02 / 05</span><span class="rg-fan-card-name">Алтай</span>
+          </span>
+        </button>
+        <button class="rg-fan-card" type="button" data-fan-card="2" aria-pressed="false" aria-label="Выбрать Карелию">
+          <span class="rg-fan-card-inner">
+            <img src="https://images.pexels.com/photos/9627752/pexels-photo-9627752.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Лес отражается в спокойной воде карельского озера" loading="lazy" />
+            <span class="rg-fan-card-index">03 / 05</span><span class="rg-fan-card-name">Карелия</span>
+          </span>
+        </button>
+        <button class="rg-fan-card" type="button" data-fan-card="3" aria-pressed="false" aria-label="Выбрать Дагестан">
+          <span class="rg-fan-card-inner">
+            <img src="https://images.pexels.com/photos/14617545/pexels-photo-14617545.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Путешественники внутри узкой Карадахской теснины в Дагестане" loading="lazy" />
+            <span class="rg-fan-card-index">04 / 05</span><span class="rg-fan-card-name">Дагестан</span>
+          </span>
+        </button>
+        <button class="rg-fan-card" type="button" data-fan-card="4" aria-pressed="false" aria-label="Выбрать Камчатку">
+          <span class="rg-fan-card-inner">
+            <img src="https://images.pexels.com/photos/8993287/pexels-photo-8993287.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Вулкан Камчатки отражается в озере" loading="lazy" />
+            <span class="rg-fan-card-index">05 / 05</span><span class="rg-fan-card-name">Камчатка</span>
+          </span>
+        </button>
+      </div>
+      <button class="rg-fan-toggle" id="rg-fan-toggle" type="button" aria-pressed="false">Собрать снимки <span aria-hidden="true">↗</span></button>
+    </div>
+
+    <div class="rg-fan-caption" aria-live="polite" aria-atomic="true">
+      <div class="rg-fan-caption-index" id="rg-fan-caption-index">01 / 05</div>
+      <div class="rg-fan-caption-copy">
+        <h3 id="rg-fan-caption-title">Байкал</h3>
+        <p id="rg-fan-caption-text">Открытая вода и дальний берег. На таком масштабе особенно заметно, насколько большое это озеро.</p>
+        <small id="rg-fan-caption-credit">Фото: Константин Сыченко · Pexels</small>
+      </div>
+      <a class="rg-fan-caption-link" id="rg-fan-caption-link" href="cities.html">Открыть направления <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
@@ -2226,5 +2281,6 @@ throw new Error(data.error || "Не удалось получить ответ")
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="rg-scroll-story.js" defer></script>
+<script src="rg-photo-fan.js" defer></script>
 </body>
 </html>
