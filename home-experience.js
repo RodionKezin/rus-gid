@@ -1,11 +1,9 @@
-import * as THREE from 'three';
-import { SVGLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/SVGLoader.js';
-
-(() => {
+(async () => {
   const stage = document.getElementById('journey-map-stage');
   const canvas = document.getElementById('russia-canvas');
   const fallback = document.getElementById('russia-map-fallback');
   const placeTitle = document.getElementById('atlas-place-title');
+  const placeRegion = document.getElementById('atlas-place-region');
   const placeCopy = document.getElementById('atlas-place-copy');
   const destinationInput = document.getElementById('destination');
   const buttons = [...document.querySelectorAll('.journey-destination')];
@@ -22,10 +20,14 @@ import { SVGLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/j
 
   let activeKey = 'baikal';
   let markers = {};
+  let markerRings = {};
   let renderer, camera, scene, mapGroup;
-  let frame = 0;
+  let raycaster, pointer;
+  let resizeObserver;
+  const markerTargets = [];
+  let renderScene = () => {}; 
 
-  function selectPlace(key) {
+  function selectPlace(key, updateSearch = true) {
     const place = places[key];
     if (!place) return;
     activeKey = key;
@@ -35,29 +37,38 @@ import { SVGLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/j
       button.setAttribute('aria-pressed', String(active));
     });
     if (placeTitle) placeTitle.textContent = place.name;
-    if (placeCopy) placeCopy.textContent = `${place.region} · ${place.description}`;
-    if (destinationInput) destinationInput.value = place.name;
+    if (placeRegion) placeRegion.textContent = place.region;
+    if (placeCopy) placeCopy.textContent = place.description;
+    if (destinationInput && updateSearch) destinationInput.value = place.name;
     Object.entries(markers).forEach(([markerKey, marker]) => {
       const active = markerKey === key;
       marker.scale.setScalar(active ? 1.35 : 1);
-      marker.material.color.set(active ? '#f06b46' : '#2457d6');
+      marker.material.color.set(active ? '#f2a57c' : '#6f9f8a');
+      if (markerRings[markerKey]) {
+        markerRings[markerKey].material.color.set(active ? '#f2a57c' : '#b6d0bf');
+        markerRings[markerKey].material.opacity = active ? .95 : .5;
+      }
     });
+    renderScene();
   }
 
   buttons.forEach((button) => button.addEventListener('click', () => selectPlace(button.dataset.place)));
 
-  function initScene() {
+  async function initScene() {
+    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+    const { SVGLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/SVGLoader.js');
     const outline = document.querySelector('#russia-vector-source path')?.getAttribute('d');
     if (!outline) throw new Error('Russia outline is unavailable');
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 12.6, 6.8);
-    camera.up.set(0, 0, -1);
+    camera.position.set(0, 10.8, 5.8);
+    camera.up.set(0, 0, 1);
     camera.lookAt(0, 0, 0);
 
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -88,8 +99,8 @@ import { SVGLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/j
     geometry.computeVertexNormals();
     geometry.translate(-500, -215, 0);
     geometry.scale(0.012, 0.012, 0.012);
-    const side = new THREE.MeshStandardMaterial({ color: '#244d58', roughness: 0.72, metalness: 0.02 });
-    const top = new THREE.MeshStandardMaterial({ color: '#bdd0d1', roughness: 0.82, metalness: 0.0 });
+    const side = new THREE.MeshStandardMaterial({ color: '#244d4a', roughness: 0.72, metalness: 0.03 });
+    const top = new THREE.MeshStandardMaterial({ color: '#a8c5b4', roughness: 0.8, metalness: 0.01 });
     const land = new THREE.Mesh(geometry, [side, top]);
     land.rotation.x = -Math.PI / 2;
     land.position.y = 0;
@@ -123,13 +134,24 @@ import { SVGLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/j
     const route = new THREE.Line(routeGeometry, new THREE.LineBasicMaterial({ color: '#f06b46', transparent: true, opacity: .9 }));
     mapGroup.add(route);
 
-    const markerGeometry = new THREE.SphereGeometry(.075, 18, 14);
+    const markerGeometry = new THREE.SphereGeometry(.082, 20, 16);
     Object.entries(places).forEach(([key, p]) => {
-      const material = new THREE.MeshStandardMaterial({ color: key === activeKey ? '#f06b46' : '#2457d6', roughness: .42, metalness: .02 });
+      const material = new THREE.MeshStandardMaterial({ color: key === activeKey ? '#f2a57c' : '#6f9f8a', roughness: .38, metalness: .04, emissive: key === activeKey ? '#743b2a' : '#102e27', emissiveIntensity: .35 });
       const marker = new THREE.Mesh(markerGeometry, material);
       marker.position.set((p.x - 500) * .012, .23, -(p.y - 215) * .012);
+      marker.userData.placeKey = key;
       markers[key] = marker;
+      markerTargets.push(marker);
       mapGroup.add(marker);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(.125, .012, 7, 28),
+        new THREE.MeshBasicMaterial({ color: key === activeKey ? '#f2a57c' : '#b6d0bf', transparent: true, opacity: key === activeKey ? .95 : .5 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(marker.position.x, .205, marker.position.z);
+      markerRings[key] = ring;
+      mapGroup.add(ring);
     });
     scene.add(mapGroup);
 
@@ -138,32 +160,51 @@ import { SVGLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/j
       if (!rect.width || !rect.height) return;
       renderer.setSize(rect.width, rect.height, false);
       camera.aspect = rect.width / rect.height;
-      camera.fov = rect.width < 560 ? 38 : 34;
+      camera.fov = rect.width < 900 ? 37 : 34;
       camera.updateProjectionMatrix();
-    }
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(stage);
-
-    // No pointer tilt or scroll stretching: the relief stays stable while the selected place changes.
-    const animate = () => {
-      frame = requestAnimationFrame(animate);
-      if (mapGroup) mapGroup.rotation.y = 0;
       renderer.render(scene, camera);
-    };
-    animate();
+    }
+    resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+
+    raycaster = new THREE.Raycaster();
+    pointer = new THREE.Vector2();
+    function markerAt(event) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      return raycaster.intersectObjects(markerTargets, false)[0]?.object || null;
+    }
+    canvas.addEventListener('pointermove', (event) => {
+      const marker = markerAt(event);
+      canvas.style.cursor = marker ? 'pointer' : 'grab';
+    });
+    canvas.addEventListener('pointerleave', () => { canvas.style.cursor = 'grab'; });
+    canvas.addEventListener('click', (event) => {
+      const marker = markerAt(event);
+      if (marker?.userData.placeKey) selectPlace(marker.userData.placeKey);
+    });
+
+    // The relief is intentionally stable: interaction changes the selected destination, not the map's orientation.
+    renderScene = () => renderer.render(scene, camera);
+    resize();
     stage.classList.add('is-live');
   }
 
-  try {
-    if (!('WebGLRenderingContext' in window)) throw new Error('WebGL is unavailable');
-    initScene();
-  } catch (error) {
-    console.warn('3D map fallback enabled:', error);
-    stage.classList.remove('is-live');
-    if (renderer) renderer.dispose();
-    if (frame) cancelAnimationFrame(frame);
+  const useStaticMap = window.matchMedia('(max-width: 720px)').matches;
+  if (!useStaticMap) {
+    try {
+      if (!('WebGLRenderingContext' in window)) throw new Error('WebGL is unavailable');
+      await initScene();
+    } catch (error) {
+      console.warn('3D map fallback enabled:', error);
+      stage.classList.remove('is-live');
+      if (resizeObserver) resizeObserver.disconnect();
+      if (renderer) renderer.dispose();
+    }
   }
 
-  selectPlace(activeKey);
+  // The destination selector remains functional even when WebGL or the CDN is unavailable.
+  selectPlace(activeKey, false);
 })();
