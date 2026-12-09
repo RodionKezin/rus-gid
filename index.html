@@ -1858,8 +1858,6 @@ border-top: 1px solid rgba(255,255,255,.1);
     const chatInput = document.getElementById("chat-input");
     const chatMessages = document.getElementById("chat-messages");
     const toast = document.getElementById("toast");
-    const menuButton = document.getElementById("menu-button");
-    const siteNav = document.getElementById("site-nav");
     const favoriteCount = document.getElementById("favorite-count");
     const showFavoritesButton = document.getElementById("show-favorites");
 
@@ -1939,19 +1937,7 @@ document.querySelectorAll(".save-button").forEach((button) => {
     chatClose.addEventListener("click", closeChat);
     document.getElementById("open-chat-from-section").addEventListener("click", openChat);
 
-    menuButton.addEventListener("click", () => {
-      const isOpen = siteNav.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", String(isOpen));
-      menuButton.textContent = isOpen ? "×" : "☰";
-    });
-
-    siteNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        siteNav.classList.remove("open");
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.textContent = "☰";
-      });
-    });
+    // Mobile navigation is managed centrally by shared.js.
 
     document.querySelectorAll(".chip").forEach((chip) => {
       chip.addEventListener("click", () => {
