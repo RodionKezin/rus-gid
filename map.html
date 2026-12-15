@@ -5,232 +5,104 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Карта и маршруты — Рус Гид</title>
+<link href="shared.css" rel="stylesheet"/>
 <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f6f8fc;
-      color: #17213f;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    button { font: inherit; cursor: pointer; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding: 18px 24px;
-      background: white;
-      border-bottom: 1px solid #e8ecf4;
-    }
-
-    .brand { font-size: 23px; font-weight: 800; }
-    .brand span { color: #2367ff; }
-
-    nav { display: flex; flex-wrap: wrap; gap: 16px; }
-
-    nav a { font-size: 14px; }
-
-    nav a[aria-current="page"] { color: #2367ff; }
-
-    main { padding: 24px; }
-
-    h1 { margin: 0 0 10px; font-size: 30px; }
-
-    .intro {
-      color: #68738f;
-      line-height: 1.6;
-      margin: 0 0 24px;
-    }
-
+    main#main-content { width: min(1400px, calc(100% - 40px)); margin: 0 auto; padding: clamp(28px, 4vw, 48px) 0 0; }
+    h1 { max-width: 860px; }
+    .intro { max-width: 700px; margin: 14px 0 26px; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
     .layout {
-      display: grid;
-      grid-template-columns: minmax(340px, 390px) minmax(0, 1fr);
-      overflow: hidden;
-      border: 1px solid #e8ecf4;
-      border-radius: 22px;
-      background: white;
+      display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+      border: 1px solid var(--ink); background: var(--card);
     }
-
-    aside { padding: 22px; min-width:0; max-height: 760px; overflow-y:auto; }
-
-    aside h2 { margin: 0 0 18px; font-size: 20px; }
-
-    .point {
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 1px solid #e8ecf4;
-      border-radius: 13px;
-      background: #f6f8fc;
+    aside { min-width: 0; max-height: 760px; overflow-y: auto; padding: 22px 22px 28px; border-right: 1px solid var(--line); }
+    aside h2 { margin: 0 0 16px; font-size: 22px; }
+    #map { min-width: 0; height: 760px; background: var(--paper-2); }
+    .map-search { position: relative; margin: 0 0 16px; }
+    .map-search label { display: block; margin-bottom: 7px; color: var(--ink-2); font-size: 13px; }
+    .search-row { display: flex; }
+    .search-row input {
+      flex: 1; min-width: 0; height: 46px; padding: 0 12px;
+      border: 1px solid var(--line-strong); border-right: 0; border-radius: 0;
+      background: var(--paper); color: var(--ink); font-size: 14px; outline: none;
     }
-
-    .point strong { display: block; margin-bottom: 6px; }
-
-    .point span {
-      display: block;
-      color: #68738f;
-      font-size: 13px;
-      overflow-wrap: anywhere;
+    .search-row input:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .search-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .search-row button { width: auto; min-width: 86px; margin: 0; padding: 0 14px; }
+    .suggestions {
+      display: none; position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px);
+      max-height: 240px; overflow: auto; border: 1px solid var(--ink); background: var(--card);
     }
-
-    button {
-      width: 100%;
-      min-height: 44px;
-      margin-top: 10px;
-      padding: 10px 14px;
-      border: 0;
-      border-radius: 12px;
-      background: #2367ff;
-      color: white;
-      font-weight: 700;
+    .suggestions.visible { display: block; }
+    .suggestion { display: block; width: 100%; margin: 0; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--ink); text-align: left; font-size: 14px; }
+    .suggestion:hover, .suggestion.active, .suggestion[aria-selected="true"] { background: var(--paper-2); }
+    .category-list { display: flex; flex-wrap: wrap; margin: 0 0 18px; }
+    .category-chip {
+      width: auto; min-height: 36px; margin: 0; padding: 0 12px;
+      border: 1px solid var(--line-strong); border-left: 0; border-radius: 0;
+      background: transparent; color: var(--muted); font-size: 13px;
     }
-
-    button.secondary {
-      background: #edf2ff;
-      color: #2367ff;
+    .category-chip:first-child { border-left: 1px solid var(--line-strong); }
+    .category-chip:hover { color: var(--ink); }
+    .category-chip:hover, .category-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }
+    .search-heading { margin: 18px 0 8px; color: var(--accent); font: 700 11px/1.4 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .search-results { display: grid; margin: 12px 0 18px; border-top: 1px solid var(--line); }
+    .search-result { width: 100%; margin: 0; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); text-align: left; }
+    .search-result:hover { background: var(--paper-2); }
+    .search-result strong { display: block; margin-bottom: 3px; font-size: 14px; }
+    .search-result span { display: block; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.45; }
+    .place-details { display: none; margin: 16px 0 18px; overflow: hidden; border: 1px solid var(--ink); background: var(--paper); }
+    .place-details.visible { display: block; }
+    .place-cover { min-height: 150px; display: flex; align-items: end; padding: 16px 18px; background: var(--ink); color: var(--card); }
+    .place-cover small { display: block; margin-bottom: 6px; color: #d9a08d; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .place-cover strong { display: block; font: 700 21px/1.2 var(--serif); }
+    .place-cover strong:focus-visible { outline: 2px solid #d9a08d; outline-offset: 3px; }
+    .place-details-body { padding: 16px 18px; }
+    .place-details-body p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+    .place-details-meta { position: relative; margin-bottom: 10px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .place-details-meta:before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+    .place-photo-note { margin-bottom: 12px; padding: 10px 12px; border-left: 3px solid var(--line-strong); background: var(--paper-2); color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .place-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .place-actions button { min-height: 42px; padding: 8px; font-size: 12px; }
+    .place-close { float: right; width: auto; min-height: 30px; margin: 0 0 8px 8px; padding: 4px 10px; font-size: 12px; }
+    aside > button, .place-actions button, .search-row button {
+      min-height: 44px; margin-top: 10px; padding: 10px 14px; width: 100%;
+      border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--card); font-size: 13px;
     }
-
-    .route-modes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 0 0 14px;
+    aside > button:hover, .search-row button:hover { background: var(--accent); border-color: var(--accent); }
+    aside button.secondary, .place-actions button.secondary, .place-close {
+      background: transparent; border-color: var(--line-strong); color: var(--ink);
     }
-
-    .route-modes button {
-      margin: 0;
-      background: #edf2ff;
-      color: #52607a;
-    }
-
-    .route-modes button[aria-pressed="true"] {
-      background: #2367ff;
-      color: white;
-    }
-
-    .route-summary {
-      display: none;
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 13px;
-      background: #eef7f1;
-      color: #1d6840;
-      line-height: 1.5;
-    }
-
-    .route-summary.visible { display: block; }
-
-    .route-summary strong { display: block; margin-bottom: 4px; }
-
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
+    aside button.secondary:hover, .place-actions button.secondary:hover, .place-close:hover { background: var(--paper-2); border-color: var(--ink); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
     #locate-me { margin: 0 0 10px; }
     #locate-me.is-loading { opacity: .7; cursor: wait; }
-
-    #status {
-      margin: 20px 0 0;
-      font-size: 14px;
-      line-height: 1.6;
-      color: #52607a;
+    .point { margin: 0 0 10px; padding: 10px 12px; border-left: 3px solid var(--line-strong); background: var(--paper-2); }
+    .point strong { display: block; margin-bottom: 4px; color: var(--muted); font: 700 10px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+    .point span { display: block; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+    #route-heading { margin-top: 24px; }
+    .route-modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 14px; border: 1px solid var(--line-strong); }
+    .route-modes button { margin: 0; border: 0; background: transparent; color: var(--ink-2); font-size: 13px; }
+    .route-modes button + button { border-left: 1px solid var(--line-strong); }
+    .route-modes button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+    .route-summary { display: none; margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.5; }
+    .route-summary.visible { display: block; }
+    .route-summary strong { display: block; margin-bottom: 4px; }
+    #status { margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+      #map { height: 54vh; min-height: 340px; }
     }
-
-    .note {
-      font-size: 12px;
-      line-height: 1.6;
-      color: #68738f;
+    @media (max-width: 700px) {
+      main#main-content { width: calc(100% - 28px); }
+      .search-row button { min-width: 72px; }
     }
-
-    #map {
-      min-width: 0;
-      height: 650px;
-      background: #e7edf4;
-    }
-
-    :focus-visible {
-      outline: 3px solid #7047eb;
-      outline-offset: 3px;
-    }
-
-
-    .map-search { position: relative; margin: 0 0 16px; }
-    aside h2 { letter-spacing:-.025em; }
-    .layout { box-shadow: 0 14px 40px rgba(23,33,63,.07); }
-    #map { height: 760px; }
-    .search-row input { background:#f8faff; transition:border-color .18s, box-shadow .18s; }
-    .search-row input:focus { border-color:#3264ff; box-shadow:0 0 0 3px #3264ff20; }
-    .search-row input:focus-visible { outline:3px solid #3264ff; outline-offset:2px; }
-    .suggestion.active, .suggestion[aria-selected="true"] { background:#edf2ff; }
-    .category-list { gap:8px; }
-    .category-chip { border:1px solid #e2e9fb; background:#f5f7ff; }
-    .search-result { padding:13px 14px; border-radius:13px; transition:transform .16s,border-color .16s,box-shadow .16s; }
-    .search-result:hover { border-color:#9bb5ff; box-shadow:0 6px 18px #17213f10; transform:translateY(-1px); }
-    .search-result strong { font-size:14px; }
-    .search-result span { font-size:12px; }
-    .search-heading { color:#52607a; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
-    .place-details { margin:14px 0 18px; border:1px solid #e6ebf5; border-radius:18px; box-shadow:0 12px 28px rgba(23,33,63,.08); }
-    .place-cover { min-height:178px; padding:20px; background:radial-gradient(circle at 85% 15%,#8fa9ff 0,transparent 32%),linear-gradient(135deg,#17213f,#284c9d 70%,#6848ea); position:relative; }
-    .place-cover:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(12,22,49,.48),transparent 72%); pointer-events:none; }
-    .place-cover > div { position:relative; z-index:1; }
-    .place-cover strong { font-size:22px; letter-spacing:-.02em; }
-    .place-details-body { padding:17px; }
-    .place-details-meta { padding-left:20px; position:relative; line-height:1.5; }
-    .place-details-meta:before { content:"⌖"; position:absolute; left:0; color:#3264ff; font-size:16px; }
-    .place-photo-note { background:#f7f9fd; border:1px dashed #ccd6e8; }
-    .place-actions { grid-template-columns:1fr 1fr; }
-    .place-actions button { min-height:42px; }
-    .place-close { border-radius:999px; min-height:30px; }
-    .place-details.visible ~ #route-heading { margin-top:20px; }
-    #route-heading { padding-top:18px; border-top:1px solid #edf0f5; }
-    .point { background:#f8faff; }
-    @media (max-width:700px) {
-      .layout { display:flex; flex-direction:column-reverse; overflow:visible; border-radius:18px; }
-      #map { height:54vh; min-height:360px; border-radius:0 0 18px 18px; }
-      aside { max-height:none; overflow:visible; padding:16px; }
-      .place-details.visible { position:fixed; z-index:50; left:10px; right:10px; bottom:10px; max-height:72vh; overflow-y:auto; margin:0; box-shadow:0 18px 60px rgba(9,18,42,.28); }
-      .place-cover { min-height:145px; }
-      .search-results { max-height:320px; overflow:auto; }
-    }
-    .map-search label { display:block; font-weight:700; margin-bottom:8px; }
-    .search-row { display:flex; gap:7px; }
-    .search-row input { min-width:0; flex:1; height:44px; padding:0 12px; border:1px solid #dce3ef; border-radius:11px; font:inherit; }
-    .search-row button { width:auto; min-width:76px; margin:0; }
-    .suggestions { display:none; position:absolute; z-index:20; top:76px; left:0; right:0; max-height:240px; overflow:auto; background:#fff; border:1px solid #dce3ef; border-radius:12px; box-shadow:0 12px 28px #17213f20; }
-    .suggestions.visible { display:block; }
-    .suggestion { display:block; width:100%; margin:0; padding:11px 12px; border-radius:0; background:#fff; color:#17213f; text-align:left; font-weight:500; border-bottom:1px solid #edf0f5; cursor:pointer; }
-    .suggestion:hover { background:#f3f6ff; }
-    .category-list { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
-    .category-chip { width:auto; min-height:34px; margin:0; padding:7px 10px; border-radius:999px; background:#edf2ff; color:#3159b9; font-size:12px; }
-    .category-chip:hover, .category-chip[aria-pressed="true"] { background:#2367ff; color:#fff; }
-    .search-results { display:grid; gap:8px; margin:12px 0 18px; }
-    .search-result { width:100%; margin:0; padding:11px 12px; border:1px solid #e4e9f2; border-radius:12px; background:#fff; color:#17213f; text-align:left; }
-    .search-result strong { display:block; margin-bottom:4px; }
-    .search-result span { display:block; color:#68738f; font-size:12px; line-height:1.45; font-weight:400; }
-    .search-heading { margin:12px 0 7px; font-size:14px; }
-    .place-details { display:none; margin:14px 0 18px; overflow:hidden; border:1px solid #e4e9f2; border-radius:16px; background:#fff; box-shadow:0 8px 24px #17213f0d; }
-    .place-details.visible { display:block; }
-    .place-cover { min-height:150px; display:flex; align-items:end; padding:16px; color:#fff; background:linear-gradient(135deg,#17213f,#3264ff 65%,#6848ea); }
-    .place-cover small { display:block; margin-bottom:6px; opacity:.85; }
-    .place-cover strong { display:block; font-size:20px; line-height:1.25; }
-    .place-cover strong:focus-visible { outline:3px solid #fff; outline-offset:3px; border-radius:4px; }
-    .place-details-body { padding:15px; }
-    .place-details-body p { margin:0 0 10px; color:#52607a; font-size:13px; line-height:1.55; }
-    .place-details-meta { color:#68738f; font-size:12px; margin-bottom:10px; }
-    .place-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .place-actions button { margin:0; font-size:12px; padding:9px; }
-    .place-close { float:right; width:auto; min-height:30px; margin:0 0 8px 8px; padding:4px 9px; background:#edf2ff; color:#3159b9; }
-    .place-photo-note { padding:12px; border:1px dashed #dce3ef; border-radius:10px; color:#68738f; font-size:12px; line-height:1.5; margin-bottom:12px; }
-    @media (max-width:700px) { .search-row button { min-width:68px; } .suggestions { top:76px; } main { padding:16px; } header { padding:16px; } }
   </style>
-<link href="shared.css" rel="stylesheet"/></head>
+</head>
 <body>
 <a class="skip-link" href="#main-content">Перейти к содержанию</a>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a aria-current="page" class="active" href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a aria-current="page" class="active" href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
 <main id="main-content">
 <h1>Карта и маршруты</h1>
 <p class="intro">
@@ -972,5 +844,5 @@
       });
     })();
   </script>
-<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer><script defer src="shared.js"></script></body>
+<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer><script defer src="shared.js"></script></body>
 </html>

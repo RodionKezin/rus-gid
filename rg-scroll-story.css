@@ -10,7 +10,7 @@ main#main-content { overflow: visible; }
   position: relative;
   isolation: isolate;
   margin: 0;
-  background: #e8e7e0;
+  background: #ece6da;
 }
 
 .rg-story-stage {
@@ -18,8 +18,8 @@ main#main-content { overflow: visible; }
   min-height: calc(100svh - var(--rg-story-header-offset));
   height: calc(100svh - var(--rg-story-header-offset));
   overflow: hidden;
-  background: #e8e7e0;
-  color: #17221f;
+  background: #ece6da;
+  color: #211f1a;
   transform: translateZ(0);
 }
 
@@ -45,7 +45,7 @@ main#main-content { overflow: visible; }
 
 .rg-story-signature i {
   margin: 0 7px;
-  color: #c84b33;
+  color: #a63d2a;
   font-style: normal;
 }
 
@@ -74,9 +74,9 @@ main#main-content { overflow: visible; }
 }
 
 .rg-story-scene {
-  --scene-bg: #e8e7e0;
-  --scene-ink: #17221f;
-  --scene-accent: #c84b33;
+  --scene-bg: #ece6da;
+  --scene-ink: #211f1a;
+  --scene-accent: #a63d2a;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -89,15 +89,15 @@ main#main-content { overflow: visible; }
 }
 
 .rg-story-scene[data-story-scene="1"] {
-  --scene-bg: #d4c9b4;
-  --scene-ink: #25251e;
-  --scene-accent: #a4462f;
+  --scene-bg: #ddd3c2;
+  --scene-ink: #211f1a;
+  --scene-accent: #a63d2a;
 }
 
 .rg-story-scene[data-story-scene="2"] {
-  --scene-bg: #182226;
-  --scene-ink: #f0eee6;
-  --scene-accent: #d5dc8a;
+  --scene-bg: #292720;
+  --scene-ink: #f6f2ea;
+  --scene-accent: #dfa991;
 }
 
 .rg-story-scene.is-active {
@@ -197,7 +197,7 @@ main#main-content { overflow: visible; }
 .rg-story-copy h2 {
   margin: 0;
   color: var(--scene-ink) !important;
-  font-family: Georgia, 'Times New Roman', serif !important;
+  font-family: var(--serif) !important;
   font-size: clamp(58px, 7.4vw, 124px) !important;
   font-weight: 700 !important;
   line-height: .82 !important;
@@ -324,30 +324,7 @@ main#main-content { overflow: visible; }
   clip-path: none;
 }
 
-/* The pinned story can also change the navigation's contrast for its final scene. */
-body.rg-story-theme-dark .rg-site-header {
-  background: rgba(24, 34, 38, .94) !important;
-  border-bottom-color: rgba(255,255,255,.15) !important;
-  box-shadow: 0 6px 24px rgba(0,0,0,.12) !important;
-}
-body.rg-story-theme-dark .rg-brand,
-body.rg-story-theme-dark .rg-brand-name,
-body.rg-story-theme-dark .rg-nav a {
-  color: #f0eee6 !important;
-}
-body.rg-story-theme-dark .rg-brand-name span { color: #d5dc8a !important; }
-body.rg-story-theme-dark .rg-nav a:hover,
-body.rg-story-theme-dark .rg-nav a.active,
-body.rg-story-theme-dark .rg-nav a[aria-current="page"] {
-  background: rgba(255,255,255,.12) !important;
-  color: #d5dc8a !important;
-}
-body.rg-story-theme-dark .rg-favorite-link,
-body.rg-story-theme-dark .rg-menu-button {
-  color: #f0eee6 !important;
-  background: rgba(255,255,255,.08) !important;
-  border-color: rgba(255,255,255,.2) !important;
-}
+/* Навигация остаётся на бумажном фоне во всех главах. */
 
 @media (max-width: 980px) and (min-width: 761px) {
   .rg-story-copy { right: 5%; width: 37%; }

@@ -1,10 +1,10 @@
 /* Рус Гид — photo fan / Experiment 02
    One isolated interaction component. No global typography or site resets. */
 .rg-photo-fan {
-  --fan-ink: #171b19;
-  --fan-muted: #696f68;
-  --fan-paper: #eeeee8;
-  --fan-accent: #c74831;
+  --fan-ink: #211f1a;
+  --fan-muted: #6e685c;
+  --fan-paper: #ece6da;
+  --fan-accent: #a63d2a;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -39,7 +39,7 @@
 .rg-fan-heading h2 {
   margin: 0;
   color: var(--fan-ink) !important;
-  font-family: Georgia, 'Times New Roman', serif !important;
+  font-family: var(--serif) !important;
   font-size: clamp(42px, 6.2vw, 88px) !important;
   font-weight: 500 !important;
   line-height: .91 !important;
@@ -77,7 +77,7 @@
   margin: clamp(-145px, -11.34vw, -113px) 0 0 clamp(-109px, -8.5vw, -85px);
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -107,10 +107,10 @@
   inset: 0;
   display: block;
   overflow: hidden;
-  border: 5px solid #f8f7f1;
-  border-radius: 8px;
-  background: #b5b5ad;
-  box-shadow: 0 17px 36px rgba(20, 27, 23, .2);
+  border: 5px solid #fdfbf6;
+  border-radius: 0;
+  background: #c9bfac;
+  box-shadow: none;
   transform: scale(1);
   transition: transform .32s cubic-bezier(.2,.75,.2,1), box-shadow .32s ease;
 }
@@ -152,7 +152,7 @@
 .rg-fan-card-name {
   right: 14px;
   bottom: 17px;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--serif);
   font-size: 29px;
   line-height: .95;
   letter-spacing: -.045em;
@@ -161,7 +161,7 @@
 .rg-fan-card.is-selected { z-index: 12 !important; filter: none; }
 .rg-fan-card.is-selected .rg-fan-card-inner,
 .rg-fan-card:focus-visible .rg-fan-card-inner {
-  box-shadow: 0 24px 48px rgba(20, 27, 23, .27);
+  box-shadow: none;
   transform: scale(1.045);
 }
 .rg-fan-card.is-selected img { transform: scale(1.055); }
@@ -208,7 +208,7 @@
 .rg-fan-caption-copy h3 {
   margin: 0 0 7px;
   color: var(--fan-ink) !important;
-  font-family: Georgia, 'Times New Roman', serif !important;
+  font-family: var(--serif) !important;
   font-size: 32px !important;
   font-weight: 500 !important;
   line-height: 1 !important;
@@ -221,7 +221,7 @@
   font-size: 13px;
   line-height: 1.6;
 }
-.rg-fan-caption-copy small { color: #888d83; font-size: 10px; }
+.rg-fan-caption-copy small { color: #6e685c; font-size: 10px; }
 .rg-fan-caption-link {
   display: inline-flex;
   align-items: center;
@@ -292,7 +292,7 @@
     scroll-snap-align: center;
   }
   .rg-fan-card-inner { transform: none !important; }
-  .rg-fan-card.is-selected .rg-fan-card-inner { transform: translateY(-7px) !important; }
+  .rg-fan-card.is-selected .rg-fan-card-inner { transform: none !important; }
   .rg-fan-card img { transform: none !important; }
   .rg-fan-toggle { position: sticky; left: calc(100% - 150px); bottom: 0; margin: 0 0 4px auto; }
   .rg-fan-caption {

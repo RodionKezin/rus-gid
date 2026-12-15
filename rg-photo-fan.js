@@ -159,15 +159,22 @@
     });
   } else {
     // CSS fan remains usable when CDN scripts are blocked or motion is reduced.
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        section.classList.add('is-open');
-        opened = true;
-        setToggleLabel();
-        observer.disconnect();
-      }
-    }, { threshold: 0.18 });
-    observer.observe(section);
+    const openStaticFan = () => {
+      section.classList.add('is-open');
+      opened = true;
+      setToggleLabel();
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          openStaticFan();
+          observer.disconnect();
+        }
+      }, { threshold: 0.18 });
+      observer.observe(section);
+    } else {
+      openStaticFan();
+    }
   }
 
   window.addEventListener('resize', () => {

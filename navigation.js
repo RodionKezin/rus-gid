@@ -47,7 +47,7 @@
     }
 
     .rg-card-overlay:focus-visible {
-      outline: 3px solid #2367ff;
+      outline: 3px solid #a63d2a;
       outline-offset: -5px;
       box-shadow: inset 0 0 0 8px white;
     }
@@ -61,7 +61,7 @@
       display: inline-flex;
       align-items: center;
       margin-top: 14px;
-      color: #2367ff;
+      color: #a63d2a;
       font-weight: 700;
       text-decoration: none;
     }
@@ -71,7 +71,7 @@
     }
 
     .rg-route-detail-link:focus-visible {
-      outline: 3px solid #2367ff;
+      outline: 3px solid #a63d2a;
       outline-offset: 3px;
       border-radius: 3px;
     }
