@@ -1,27 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 /* ==========================================================
-   РУС ГИД — редакционная система «бумага и набор»
-   Тёплая бумага, антиква в заголовках, гротеск в тексте,
-   плоские блоки, тонкие линейки, один акцент — кирпичный.
+   РУС ГИД — Visual Identity 2.0
+   Графит, бумага, сигнальный красный и шалфей.
+   Антиква для редакции, гротеск для интерфейса, моноширинный для метаданных.
    ========================================================== */
 
 :root {
-  --ink: #211f1a;
+  --ink: #171918;
   --ink-2: #45413a;
   --muted: #6e685c;
-  --paper: #f6f2ea;
-  --paper-2: #ece6da;
-  --paper-3: #e3dccd;
+  --paper: #f3f0e8;
+  --paper-2: #e7e8df;
+  --paper-3: #c9d1c4;
   --card: #fdfbf6;
   --line: #d3cbb9;
   --line-strong: #b3aa96;
-  --accent: #a63d2a;
+  --accent: #9b2f20;
+  --signal: #e34c32;
+  --sage: #c9d1c4;
   --accent-dark: #86301f;
   --accent-soft: #f1e2dc;
   --ok: #2c6148;
-  --serif: 'PT Serif', 'Georgia', 'Times New Roman', serif;
-  --sans: 'PT Sans', 'Arial', 'Helvetica Neue', sans-serif;
+  --serif: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
+  --sans: 'Manrope', 'Arial', 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
   --w: min(1240px, calc(100% - 64px));
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
@@ -181,6 +184,7 @@ p { margin: 0; }
 }
 .rg-brand-footer .rg-brand-name { color: var(--ink); }
 .rg-footer-brand p { max-width: 300px; margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.rg-footer-column { min-width: 0; }
 .rg-footer-column h2 {
   margin: 4px 0 14px;
   color: var(--ink);
@@ -189,7 +193,7 @@ p { margin: 0; }
   text-transform: uppercase;
 }
 .rg-footer-column .footer-links { display: flex; flex-direction: column; gap: 9px; }
-.rg-footer-column .footer-links a { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.rg-footer-column .footer-links a { color: var(--ink-2); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .rg-footer-column .footer-links a:hover { color: var(--accent); }
 .rg-footer-bottom {
   grid-column: 1 / -1;
@@ -538,7 +542,7 @@ p { margin: 0; }
 }
 @media (max-width: 600px) {
   :root { --w: calc(100% - 28px); }
-  h1 { font-size: clamp(34px, 10vw, 48px); }
+  h1 { font-size: clamp(34px, 10vw, 48px); overflow-wrap: anywhere; hyphens: auto; }
   .hero { padding: 36px 0 30px; }
   .hero-copy, .hero-text, .intro, .section-intro, .section-description { font-size: 16px; margin-top: 14px; }
   .city-grid, .region-grid, .attraction-grid, .food-grid, .route-grid, .unusual-grid, .category-grid { grid-template-columns: 1fr; }
