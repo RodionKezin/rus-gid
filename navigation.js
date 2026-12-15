@@ -377,6 +377,9 @@ if (page === "unusual.html") {
 
     status.hidden = true;
     content.hidden = false;
+
+    // Move focus to the heading so assistive tech announces the loaded object.
+    heading.focus({ preventScroll: true });
   }
 
   renderDetails().catch((error) => {

@@ -18,8 +18,15 @@
     scenes.forEach((scene, i) => {
       // GSAP controls visibility on desktop; toggling the CSS active class here
       // would skip the in-progress clip-path wipe. The class is only for the
-      // initial/static state, while aria-hidden follows the current chapter.
-      scene.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+      // initial/static state, while aria-hidden and inert follow the current
+      // chapter so keyboard and screen-reader users cannot reach hidden slides.
+      const isCurrent = i === current;
+      scene.setAttribute('aria-hidden', isCurrent ? 'false' : 'true');
+      if (isCurrent) {
+        scene.removeAttribute('inert');
+      } else {
+        scene.setAttribute('inert', '');
+      }
     });
     document.body.classList.toggle('rg-story-theme-dark', current === 2 && !!timeline);
     steps.forEach((step, i) => {
@@ -38,6 +45,7 @@
       scene.style.visibility = 'visible';
       scene.style.clipPath = 'none';
       scene.setAttribute('aria-hidden', 'false');
+      scene.removeAttribute('inert');
     });
   }
 
@@ -51,6 +59,12 @@
     staticMode = false;
     section.classList.remove('is-static');
     document.body.classList.remove('rg-story-theme-dark');
+    scenes.forEach((scene, i) => {
+      if (i !== current) {
+        scene.setAttribute('aria-hidden', 'true');
+        scene.setAttribute('inert', '');
+      }
+    });
 
     // Set the initial stack explicitly; all scenes remain in the DOM for screen readers.
     gsap.set(scenes, { autoAlpha: 0, clipPath: 'inset(0% 0% 100% 0%)' });

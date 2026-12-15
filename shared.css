@@ -141,3 +141,11 @@ body:has(.city-grid) .search-box{max-width:760px!important}
 @media(max-width:1100px){.rg-header-inner{width:calc(100% - 36px)!important}.rg-nav a{padding:9px 8px!important}.city-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:900px){.rg-header-inner{width:calc(100% - 32px)!important}.rg-nav.open{background:rgba(250,249,244,.98)!important;border-top:1px solid var(--rg-line)}.container{width:calc(100% - 36px)!important}.hero:has(.hero-slides){min-height:650px!important}.hero-content{width:calc(100% - 36px)!important}.city-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.content,.section{padding-top:54px!important;padding-bottom:64px!important}}
 @media(max-width:560px){.rg-header-inner{min-height:66px!important}.rg-brand-mark{width:37px!important;height:37px!important}.hero h1{font-size:clamp(38px,11vw,54px)!important;letter-spacing:-.045em!important}.hero:has(.hero-slides){min-height:620px!important;padding:64px 0 48px!important}.hero-slide::after{background:linear-gradient(90deg,rgba(8,28,27,.68),rgba(8,28,27,.25)),linear-gradient(0deg,rgba(8,28,27,.52),transparent 65%)}.city-grid{grid-template-columns:1fr!important;gap:17px!important}.city-card img{height:220px!important}.city-info,.region-info,.card-info,.food-details{padding:19px!important}.search-box,.search{flex-direction:column!important}.search-box button{width:100%}.rg-site-footer{margin-top:44px!important}}
+
+/* Skip link and keyboard focus visibility */
+.skip-link{position:fixed;top:-70px;left:18px;z-index:1100;padding:11px 16px;border-radius:12px;background:var(--rg-ink,#17213f);color:#fff;font:700 14px/1.2 'Manrope',Arial,sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(15,42,36,.28);transition:top .18s ease}
+.skip-link:focus,.skip-link:focus-visible{top:14px;outline:3px solid var(--rg-gold,#dcae5b);outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline-offset:3px}
+[hidden]{display:none!important}
+.results-status{margin:0 0 18px;color:var(--rg-muted,#68738f);font-size:13px;line-height:1.5}
+.results-status:empty{margin:0}

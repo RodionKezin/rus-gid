@@ -255,3 +255,8 @@ body.home-index { background: #f7f7f2 !important; }
 @media (prefers-reduced-motion: reduce) {
   .journey-title-block, .journey-search-block, .journey-map-intro, .journey-destinations, .journey-footerline { animation: none; }
 }
+
+/* Keyboard focus must stay visible inside the hero search */
+.journey-input-wrap:focus-within, .journey-select-wrap:focus-within { box-shadow: inset 0 -2px 0 #efaa83; }
+.journey-input-wrap input:focus-visible, .journey-select-wrap select:focus-visible { outline: 2px solid #efaa83 !important; outline-offset: 4px !important; }
+.journey-destination:focus-visible { outline: 3px solid #efaa83 !important; outline-offset: 2px; }

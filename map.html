@@ -163,7 +163,9 @@
     .layout { box-shadow: 0 14px 40px rgba(23,33,63,.07); }
     #map { height: 760px; }
     .search-row input { background:#f8faff; transition:border-color .18s, box-shadow .18s; }
-    .search-row input:focus { outline:none; border-color:#3264ff; box-shadow:0 0 0 3px #3264ff20; }
+    .search-row input:focus { border-color:#3264ff; box-shadow:0 0 0 3px #3264ff20; }
+    .search-row input:focus-visible { outline:3px solid #3264ff; outline-offset:2px; }
+    .suggestion.active, .suggestion[aria-selected="true"] { background:#edf2ff; }
     .category-list { gap:8px; }
     .category-chip { border:1px solid #e2e9fb; background:#f5f7ff; }
     .search-result { padding:13px 14px; border-radius:13px; transition:transform .16s,border-color .16s,box-shadow .16s; }
@@ -200,7 +202,7 @@
     .search-row button { width:auto; min-width:76px; margin:0; }
     .suggestions { display:none; position:absolute; z-index:20; top:76px; left:0; right:0; max-height:240px; overflow:auto; background:#fff; border:1px solid #dce3ef; border-radius:12px; box-shadow:0 12px 28px #17213f20; }
     .suggestions.visible { display:block; }
-    .suggestion { display:block; width:100%; margin:0; padding:11px 12px; border-radius:0; background:#fff; color:#17213f; text-align:left; font-weight:500; border-bottom:1px solid #edf0f5; }
+    .suggestion { display:block; width:100%; margin:0; padding:11px 12px; border-radius:0; background:#fff; color:#17213f; text-align:left; font-weight:500; border-bottom:1px solid #edf0f5; cursor:pointer; }
     .suggestion:hover { background:#f3f6ff; }
     .category-list { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
     .category-chip { width:auto; min-height:34px; margin:0; padding:7px 10px; border-radius:999px; background:#edf2ff; color:#3159b9; font-size:12px; }
@@ -215,6 +217,7 @@
     .place-cover { min-height:150px; display:flex; align-items:end; padding:16px; color:#fff; background:linear-gradient(135deg,#17213f,#3264ff 65%,#6848ea); }
     .place-cover small { display:block; margin-bottom:6px; opacity:.85; }
     .place-cover strong { display:block; font-size:20px; line-height:1.25; }
+    .place-cover strong:focus-visible { outline:3px solid #fff; outline-offset:3px; border-radius:4px; }
     .place-details-body { padding:15px; }
     .place-details-body p { margin:0 0 10px; color:#52607a; font-size:13px; line-height:1.55; }
     .place-details-meta { color:#68738f; font-size:12px; margin-bottom:10px; }
@@ -226,8 +229,9 @@
   </style>
 <link href="shared.css" rel="stylesheet"/></head>
 <body>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a aria-current="page" class="active" href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
-<main>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a aria-current="page" class="active" href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<main id="main-content">
 <h1>Карта и маршруты</h1>
 <p class="intro">
       Выберите на карте начальную и конечную точки,
@@ -239,7 +243,7 @@
 <div class="map-search">
   <label for="place-search">Найти место</label>
   <div class="search-row">
-    <input id="place-search" type="search" placeholder="Город, кафе, музей…" autocomplete="off" aria-label="Поиск мест на карте" />
+    <input id="place-search" type="search" placeholder="Город, кафе, музей…" autocomplete="off" aria-label="Поиск мест на карте" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggestions" />
     <button id="search-submit" type="button">Найти</button>
   </div>
   <div class="suggestions" id="search-suggestions" role="listbox" aria-label="Подсказки поиска"></div>
@@ -255,7 +259,7 @@
 <h3 class="search-heading" id="results-heading" hidden>Результаты поиска</h3>
 <div class="search-results" id="search-results" aria-live="polite"></div>
 <section class="place-details" id="place-details" aria-live="polite" aria-label="Карточка места">
-  <div class="place-cover"><div><small id="place-category">Место на карте</small><strong id="place-title">Название объекта</strong></div></div>
+  <div class="place-cover"><div><small id="place-category">Место на карте</small><strong id="place-title" tabindex="-1">Название объекта</strong></div></div>
   <div class="place-details-body">
     <button class="place-close" id="place-close" type="button" aria-label="Закрыть карточку">Закрыть ✕</button>
     <div class="place-details-meta" id="place-address"></div>
@@ -470,9 +474,34 @@
         );
       }
 
+      let activeSuggestionIndex = -1;
+
+      function setSuggestionsExpanded(expanded) {
+        suggestionsBox.classList.toggle("visible", expanded);
+        searchInput.setAttribute("aria-expanded", String(expanded));
+        if (!expanded) {
+          searchInput.removeAttribute("aria-activedescendant");
+          activeSuggestionIndex = -1;
+        }
+      }
+
       function hideSuggestions() {
-        suggestionsBox.classList.remove("visible");
+        setSuggestionsExpanded(false);
         suggestionsBox.replaceChildren();
+      }
+
+      function setActiveSuggestion(nextIndex) {
+        const items = [...suggestionsBox.querySelectorAll(".suggestion")];
+        if (!items.length) return;
+        activeSuggestionIndex = (nextIndex + items.length) % items.length;
+        items.forEach((item, index) => {
+          const active = index === activeSuggestionIndex;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-selected", String(active));
+        });
+        const activeItem = items[activeSuggestionIndex];
+        searchInput.setAttribute("aria-activedescendant", activeItem.id);
+        activeItem.scrollIntoView({ block: "nearest" });
       }
 
       function getSearchCenter() {
@@ -505,19 +534,27 @@
           const data = await request2Gis(url, "Suggest API");
           if (requestId !== searchRequestId) return;
           suggestionsBox.replaceChildren();
-          (data.result && data.result.items || data.items || []).slice(0, 7).forEach((item) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "suggestion";
-            button.textContent = item.full_name || item.name || item.value || query;
-            button.addEventListener("click", () => {
-              searchInput.value = button.textContent;
+          activeSuggestionIndex = -1;
+          searchInput.removeAttribute("aria-activedescendant");
+          (data.result && data.result.items || data.items || []).slice(0, 7).forEach((item, index) => {
+            // ARIA listbox expects option children; the input keeps DOM focus
+            // and uses aria-activedescendant while arrow keys move the highlight.
+            const option = document.createElement("div");
+            option.className = "suggestion";
+            option.id = `search-suggestion-${requestId}-${index}`;
+            option.setAttribute("role", "option");
+            option.setAttribute("aria-selected", "false");
+            option.textContent = item.full_name || item.name || item.value || query;
+            // Keep focus in the input when a suggestion is clicked with a mouse.
+            option.addEventListener("mousedown", (event) => event.preventDefault());
+            option.addEventListener("click", () => {
+              searchInput.value = option.textContent;
               hideSuggestions();
               searchPlaces(searchInput.value);
             });
-            suggestionsBox.appendChild(button);
+            suggestionsBox.appendChild(option);
           });
-          suggestionsBox.classList.toggle("visible", suggestionsBox.childElementCount > 0);
+          setSuggestionsExpanded(suggestionsBox.childElementCount > 0);
         } catch (error) {
           console.warn("2GIS suggestions unavailable:", error);
           hideSuggestions();
@@ -529,11 +566,19 @@
         searchMarkers = [];
       }
 
+      let focusBeforePlaceDetails = null;
+
       function closePlaceDetails() {
+        const wasOpen = placeDetails.classList.contains("visible");
         placeDetails.classList.remove("visible");
         resultsBox.hidden = false;
         resultsHeading.hidden = resultsBox.childElementCount === 0;
         selectedPlace = null;
+
+        if (wasOpen && focusBeforePlaceDetails && document.contains(focusBeforePlaceDetails)) {
+          focusBeforePlaceDetails.focus();
+        }
+        focusBeforePlaceDetails = null;
       }
 
       function setRoutePoint(coords, label, isStart) {
@@ -562,6 +607,12 @@
       }
 
       async function openPlaceDetails(item, coords) {
+        if (!placeDetails.classList.contains("visible")) {
+          focusBeforePlaceDetails =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+        }
         selectedPlace = { item, coords };
         resultsBox.hidden = true;
         resultsHeading.hidden = true;
@@ -571,6 +622,8 @@
         const sidebar = placeDetails.closest("aside");
         if (sidebar) sidebar.scrollTo({ top: 0, behavior: "smooth" });
         placeTitle.textContent = item.name || item.full_name || "Объект 2ГИС";
+        // Фокус на заголовок карточки: скринридер объявит выбранный объект.
+        placeTitle.focus({ preventScroll: true });
         placeCategory.textContent = (item.rubrics || []).map((r) => r.name).filter(Boolean).join(" · ") || "Место на карте";
         placeAddress.textContent = item.address_name || item.full_address_name || "Адрес уточняется";
         placeDescription.textContent = "Загружаем подробную информацию…";
@@ -808,8 +861,34 @@
       });
       searchSubmit.addEventListener("click", () => searchPlaces(searchInput.value));
       searchInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") { event.preventDefault(); searchPlaces(searchInput.value); }
-        if (event.key === "Escape") hideSuggestions();
+        const suggestionsOpen = suggestionsBox.classList.contains("visible");
+        const items = [...suggestionsBox.querySelectorAll(".suggestion")];
+
+        if (event.key === "ArrowDown" && suggestionsOpen && items.length) {
+          event.preventDefault();
+          setActiveSuggestion(activeSuggestionIndex < 0 ? 0 : activeSuggestionIndex + 1);
+          return;
+        }
+        if (event.key === "ArrowUp" && suggestionsOpen && items.length) {
+          event.preventDefault();
+          setActiveSuggestion(activeSuggestionIndex < 0 ? items.length - 1 : activeSuggestionIndex - 1);
+          return;
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (suggestionsOpen && activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) {
+            const chosen = items[activeSuggestionIndex];
+            searchInput.value = chosen.textContent;
+            hideSuggestions();
+            searchPlaces(searchInput.value);
+          } else {
+            searchPlaces(searchInput.value);
+          }
+          return;
+        }
+        if (event.key === "Escape") {
+          hideSuggestions();
+        }
       });
       searchInput.addEventListener("input", () => {
         clearTimeout(searchTimer);
@@ -893,5 +972,5 @@
       });
     })();
   </script>
-<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer><script defer="True" src="shared.js"></script></body>
+<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer><script defer src="shared.js"></script></body>
 </html>

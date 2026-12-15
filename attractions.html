@@ -299,8 +299,9 @@ display: none;
   </style>
 <link href="shared.css" rel="stylesheet"/></head>
 <body>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a aria-current="page" class="active" href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
-<main>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a aria-current="page" class="active" href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<main id="main-content">
 <section class="hero">
 <div class="container">
 <p class="label">Главные впечатления страны</p>
@@ -313,16 +314,17 @@ display: none;
 </section>
 <section class="content">
 <div class="container">
-<div class="tools">
+<div class="tools" role="group" aria-label="Поиск и фильтры достопримечательностей">
 <input aria-label="Найти достопримечательность" id="search" placeholder="Найти место..." type="search"/>
-<button class="filter active" data-filter="all">Все</button>
-<button class="filter" data-filter="architecture">Архитектура</button>
-<button class="filter" data-filter="nature">Природа</button>
-<button class="filter" data-filter="museum">Музеи</button>
-<button class="filter" data-filter="history">История</button>
-<button class="filter" data-filter="mountains">Горы</button>
-<button class="filter" data-filter="sea">Море</button>
+<button aria-pressed="true" class="filter active" data-filter="all" type="button">Все</button>
+<button aria-pressed="false" class="filter" data-filter="architecture" type="button">Архитектура</button>
+<button aria-pressed="false" class="filter" data-filter="nature" type="button">Природа</button>
+<button aria-pressed="false" class="filter" data-filter="museum" type="button">Музеи</button>
+<button aria-pressed="false" class="filter" data-filter="history" type="button">История</button>
+<button aria-pressed="false" class="filter" data-filter="mountains" type="button">Горы</button>
+<button aria-pressed="false" class="filter" data-filter="sea" type="button">Море</button>
 </div>
+<p aria-atomic="true" aria-live="polite" class="results-status" id="attractions-status" role="status"></p>
 <div class="attraction-grid" id="attractionGrid">
 <article class="attraction-card" data-category="architecture history">
 <img alt="Московский Кремль" loading="lazy" src="https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&amp;fit=crop&amp;w=900&amp;q=80"/>
@@ -412,6 +414,9 @@ display: none;
 
     let activeFilter = "all";
 
+    const statusNode = document.getElementById("attractions-status");
+    let statusTimer = null;
+
     function updateAttractions() {
       const query = search.value.trim().toLowerCase();
       let count = 0;
@@ -434,14 +439,28 @@ display: none;
       });
 
       empty.style.display = count === 0 ? "block" : "none";
+
+      if (statusNode) {
+        // Debounce the polite live-region update while the user is typing.
+        window.clearTimeout(statusTimer);
+        statusTimer = window.setTimeout(() => {
+          statusNode.textContent = count === 0
+            ? "Мест не найдено."
+            : `Показано мест: ${count}.`;
+        }, 400);
+      }
     }
 
     search.addEventListener("input", updateAttractions);
 
     filters.forEach((filter) => {
       filter.addEventListener("click", () => {
-        filters.forEach((item) => item.classList.remove("active"));
+        filters.forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-pressed", "false");
+        });
         filter.classList.add("active");
+        filter.setAttribute("aria-pressed", "true");
 
         activeFilter = filter.dataset.filter;
         updateAttractions();
@@ -449,5 +468,5 @@ display: none;
     });
   </script>
 <script src="navigation.js"></script>
-<script defer="True" src="shared.js"></script></body>
+<script defer src="shared.js"></script></body>
 </html>

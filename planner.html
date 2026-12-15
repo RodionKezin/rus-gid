@@ -466,8 +466,9 @@
   </style>
 <link href="shared.css" rel="stylesheet"/></head>
 <body>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a aria-current="page" class="active" href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
-<main>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a aria-current="page" class="active" href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<main id="main-content">
 <section aria-labelledby="page-title" class="hero">
 <div class="container">
 <p class="label">Сначала план — потом чемодан</p>
@@ -710,8 +711,9 @@
         people < 1 ||
         days < 1
       ) {
-        error.textContent = "Проверьте значения в полях формы.";
+        // Показываем контейнер до записи текста, чтобы role="alert" озвучил ошибку.
         error.hidden = false;
+        error.textContent = "Проверьте значения в полях формы.";
         return;
       }
 
@@ -747,6 +749,11 @@
         `${currency.format(total / 100 / people)} на человека`
       );
 
+      // Сначала показываем блок результата, затем заполняем: так aria-live
+      // корректно объявляет новый расчёт в скринридерах.
+      placeholder.hidden = true;
+      result.hidden = false;
+
       setMoney("result-transport", transport);
       setMoney("result-housing", housing);
       setMoney("result-food", food);
@@ -757,9 +764,6 @@
       setText("reserve-label", `Запас (${reservePercent}%)`);
 
       document.getElementById("zero-note").hidden = subtotal !== 0;
-
-      placeholder.hidden = true;
-      result.hidden = false;
     });
 
     form.addEventListener("reset", () => {
@@ -769,5 +773,5 @@
       error.textContent = "";
     });
   </script>
-<script defer="True" src="shared.js"></script></body>
+<script defer src="shared.js"></script></body>
 </html>

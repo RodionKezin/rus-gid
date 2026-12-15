@@ -12,13 +12,23 @@
       button.textContent = open ? "×" : "☰";
     });
 
+    const closeMenu = () => {
+      nav.classList.remove("open");
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", "Открыть меню");
+      button.textContent = "☰";
+    };
+
     nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("open");
-        button.setAttribute("aria-expanded", "false");
-        button.setAttribute("aria-label", "Открыть меню");
-        button.textContent = "☰";
-      });
+      link.addEventListener("click", closeMenu);
+    });
+
+    // Escape closes the expanded mobile navigation and returns focus to the toggle.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("open")) {
+        closeMenu();
+        button.focus();
+      }
     });
   }
 

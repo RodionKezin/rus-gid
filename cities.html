@@ -331,8 +331,9 @@ gap: 20px;
   </style>
 <link href="shared.css" rel="stylesheet"/></head>
 <body>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a aria-current="page" class="active" href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
-<main>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a aria-current="page" class="active" href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<main id="main-content">
 <section class="hero">
 <div class="container">
 <p class="label">Каталог направлений</p>
@@ -349,13 +350,14 @@ gap: 20px;
 </section>
 <section class="content">
 <div class="container">
-<div aria-label="Фильтры городов" class="filters">
-<button class="filter active" data-filter="all">Все</button>
-<button class="filter" data-filter="capital">Столицы</button>
-<button class="filter" data-filter="sea">Море</button>
-<button class="filter" data-filter="nature">Природа</button>
-<button class="filter" data-filter="history">История</button>
+<div aria-label="Фильтры городов" class="filters" role="group">
+<button aria-pressed="true" class="filter active" data-filter="all" type="button">Все</button>
+<button aria-pressed="false" class="filter" data-filter="capital" type="button">Столицы</button>
+<button aria-pressed="false" class="filter" data-filter="sea" type="button">Море</button>
+<button aria-pressed="false" class="filter" data-filter="nature" type="button">Природа</button>
+<button aria-pressed="false" class="filter" data-filter="history" type="button">История</button>
 </div>
+<p aria-atomic="true" aria-live="polite" class="results-status" id="cities-status" role="status"></p>
 <div class="city-grid" id="cityGrid">
 <article class="city-card" data-category="capital history">
 <img alt="Москва" loading="lazy" src="https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&amp;fit=crop&amp;w=900&amp;q=80"/>
@@ -438,6 +440,9 @@ gap: 20px;
 
     let activeFilter = "all";
 
+    const statusNode = document.getElementById("cities-status");
+    let statusTimer = null;
+
     function updateCities() {
       const query = searchInput.value.trim().toLowerCase();
       let visibleCount = 0;
@@ -464,6 +469,16 @@ gap: 20px;
 
       emptyMessage.style.display =
         visibleCount === 0 ? "block" : "none";
+
+      if (statusNode) {
+        // Debounce the polite live-region update while the user is typing.
+        window.clearTimeout(statusTimer);
+        statusTimer = window.setTimeout(() => {
+          statusNode.textContent = visibleCount === 0
+            ? "Городов не найдено."
+            : `Показано городов: ${visibleCount}.`;
+        }, 400);
+      }
     }
 
     searchInput.addEventListener("input", updateCities);
@@ -475,8 +490,12 @@ gap: 20px;
 
     filters.forEach((filter) => {
       filter.addEventListener("click", () => {
-        filters.forEach((item) => item.classList.remove("active"));
+        filters.forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-pressed", "false");
+        });
         filter.classList.add("active");
+        filter.setAttribute("aria-pressed", "true");
 
         activeFilter = filter.dataset.filter;
         updateCities();
@@ -484,5 +503,5 @@ gap: 20px;
     });
   </script>
 <script src="navigation.js"></script>
-<script defer="True" src="shared.js"></script></body>
+<script defer src="shared.js"></script></body>
 </html>
