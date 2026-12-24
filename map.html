@@ -22,6 +22,18 @@
     .map-canvas { position: relative; min-width: 0; }
     #map { min-width: 0; height: 760px; background: var(--paper-2); }
     .map-notice { position: absolute; top: 16px; left: 16px; right: 16px; padding: 14px 16px; background: var(--card); color: var(--ink); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.5; pointer-events: none; }
+    /* A photographic reveal sits above the actual map and never intercepts input. */
+    .atlas-reveal { position: absolute; z-index: 5; left: 0; top: 0; width: min(280px, calc(100% - 16px)); overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(8px); background: var(--panel); color: var(--paper); border: 1px solid var(--ice); }
+    .atlas-reveal.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
+    .atlas-reveal-image { display: block; width: 100%; height: clamp(145px, 18vw, 180px); object-fit: cover; }
+    .atlas-reveal-caption { display: block; padding: 10px 12px 12px; font: 600 16px/1.15 var(--serif); }
+    .atlas-reveal-caption small { display: block; margin-bottom: 4px; color: var(--ice); font: 600 9px/1.3 var(--mono); letter-spacing: .12em; }
+    @media (prefers-reduced-motion: no-preference) {
+      .atlas-reveal { transition: opacity .28s ease, transform .5s cubic-bezier(.16,1,.3,1), visibility .28s; clip-path: inset(0 0 100% 0); }
+      .atlas-reveal.is-visible { clip-path: inset(0); transition: opacity .25s ease, transform .55s cubic-bezier(.16,1,.3,1), clip-path .65s cubic-bezier(.16,1,.3,1), visibility 0s; }
+      .atlas-reveal-image { transform: scale(1.12); transition: transform .85s cubic-bezier(.16,1,.3,1); }
+      .atlas-reveal.is-visible .atlas-reveal-image { transform: scale(1); }
+    }
     .atlas-picks { margin: 0 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
     .atlas-picks h3 { margin: 0 0 7px; font: 700 11px/1.4 var(--sans); color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
     .atlas-picks p { color: var(--ink-2); font-size: 12px; line-height: 1.5; }
@@ -148,7 +160,7 @@
 <h2 id="map-search-heading">Карта путешественника</h2>
 <section class="atlas-picks" aria-labelledby="atlas-picks-heading">
   <h3 id="atlas-picks-heading">Три точки на карте</h3>
-  <p>Выберите направление, чтобы приблизить карту. Поиск покажет места рядом с выбранной точкой.</p>
+  <p>Выберите направление, чтобы приблизить карту. Наведите на метку или нажмите её, чтобы увидеть фотографию. Поиск покажет места рядом.</p>
   <div class="atlas-buttons" role="group" aria-label="Направления">
     <button type="button" data-atlas="baikal" aria-pressed="false">Байкал</button>
     <button type="button" data-atlas="altai" aria-pressed="false">Алтай</button>
@@ -227,7 +239,7 @@
         </p>
 </div>
 </aside>
-<div class="map-canvas"><div aria-label="Карта 2ГИС" id="map"></div><div class="map-notice" id="map-notice" role="status">Загружаем карту 2ГИС…</div></div>
+<div class="map-canvas"><div aria-label="Карта 2ГИС" id="map"></div><div class="atlas-reveal" id="atlas-reveal" aria-hidden="true"><img class="atlas-reveal-image" id="atlas-reveal-image" alt=""/><span class="atlas-reveal-caption"><small>ФОТО НАПРАВЛЕНИЯ</small><span id="atlas-reveal-title"></span></span></div><div class="map-notice" id="map-notice" role="status">Загружаем карту 2ГИС…</div></div>
 </div>
 </main>
 <script>
@@ -305,6 +317,33 @@
       let userLocationMarker = null;
       let atlasMarker = null;
 
+      const reveal = document.getElementById('atlas-reveal');
+      const revealImage = document.getElementById('atlas-reveal-image');
+      const revealTitle = document.getElementById('atlas-reveal-title');
+      const canvas = document.querySelector('.map-canvas');
+      let revealPoint = null;
+      let revealWanted = false;
+      function hideAtlasReveal() {
+        revealWanted = false;
+        reveal.classList.remove('is-visible');
+      }
+      function showAtlasReveal(point) {
+        if (!point || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) return;
+        revealWanted = true;
+        revealPoint = point;
+        // The SDK reports coordinates relative to #map. Keep the preview inside
+        // the map and above the marker without covering the marker hit area.
+        const width = reveal.offsetWidth, height = reveal.offsetHeight, gap = 16;
+        const x = Math.max(8, Math.min(canvas.clientWidth - width - 8, point[0] - width / 2));
+        const y = point[1] - height - gap >= 8 ? point[1] - height - gap : Math.min(canvas.clientHeight - height - 8, point[1] + gap);
+        reveal.style.left = `${Math.max(8, x)}px`;
+        reveal.style.top = `${Math.max(8, y)}px`;
+        if (revealImage.complete && revealImage.naturalWidth) reveal.classList.add('is-visible');
+      }
+      revealImage.addEventListener('load', () => { if (revealWanted) showAtlasReveal(revealPoint); });
+      revealImage.addEventListener('error', hideAtlasReveal);
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideAtlasReveal(); });
+
       // Координаты обозначают конкретные точки, а не границы регионов.
       const atlasPlaces = {
         baikal: { center: [104.863191, 51.859990], title: "Байкал · Листвянка", description: "Посёлок на берегу Байкала у истока Ангары. Отсюда можно исследовать южную часть озера.", image: "assets/photos/baikal-sychenko-preview.jpg", alt: "Берег озера Байкал", href: "details.html?type=direction&name=%D0%91%D0%B0%D0%B9%D0%BA%D0%B0%D0%BB" },
@@ -316,6 +355,9 @@
         button.addEventListener('click', () => {
           if (!ready) { mapNotice.hidden = false; return; }
           const place = atlasPlaces[button.dataset.atlas];
+          hideAtlasReveal();
+          revealImage.src = place.image;
+          revealTitle.textContent = place.title.split(" · ")[0];
           document.querySelectorAll('[data-atlas]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
           const image = document.getElementById('atlas-image');
           image.hidden = false; image.alt = place.alt; image.src = place.image;
@@ -327,7 +369,18 @@
           const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
           if (atlasMarker) atlasMarker.destroy();
           atlasMarker = new mapgl.Marker(map, { coordinates: place.center, icon: markerIcon("•", "#17676f"), size: [42, 50], anchor: [21, 50] });
-          atlasMarker.on('click', (event) => { markerClickAt = Date.now(); if (event && event.stopPropagation) event.stopPropagation(); });
+          atlasMarker.on('mouseover', (event) => {
+            if (matchMedia('(hover: hover)').matches) showAtlasReveal(event.point);
+          });
+          atlasMarker.on('mouseout', () => { if (matchMedia('(hover: hover)').matches) hideAtlasReveal(); });
+          atlasMarker.on('click', (event) => {
+            markerClickAt = Date.now();
+            if (event && event.stopPropagation) event.stopPropagation();
+            const original = event && event.originalEvent;
+            const touch = (original && (original.type.startsWith('touch') || original.pointerType === 'touch')) || !matchMedia('(hover: hover)').matches;
+            if (touch && revealWanted) hideAtlasReveal();
+            else showAtlasReveal(event && event.point);
+          });
           map.setCenter(place.center, { animate, duration: 1200 });
           map.setZoom(10, { animate, duration: 1200 });
           status.textContent = `Карта приближена к точке ${place.title}. Ищите места рядом или выберите точки маршрута.`;
@@ -789,6 +842,8 @@
         return;
       }
 
+     map.on("movestart", hideAtlasReveal);
+
      map.on("styleload", () => {
   ready = true;
   mapNotice.hidden = true;
@@ -808,6 +863,7 @@
 
       map.on("click", (event) => {
         if (!ready || busy || Date.now() - markerClickAt < 200) return;
+        hideAtlasReveal();
 
         if (points.length === 2) {
           status.textContent =
