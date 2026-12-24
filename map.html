@@ -23,6 +23,7 @@
     #map { min-width: 0; height: 760px; background: var(--paper-2); }
     .map-notice { position: absolute; top: 16px; left: 16px; right: 16px; padding: 14px 16px; background: var(--card); color: var(--ink); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.5; pointer-events: none; }
     /* A photographic reveal sits above the actual map and never intercepts input. */
+    .atlas-map-hint { position: absolute; z-index: 4; top: 12px; left: 12px; max-width: min(285px, calc(100% - 24px)); padding: 10px 12px; background: var(--panel); color: var(--paper); font-size: 12px; line-height: 1.45; pointer-events: none; }
     .atlas-reveal { position: absolute; z-index: 5; left: 0; top: 0; width: min(280px, calc(100% - 16px)); overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(8px); background: var(--panel); color: var(--paper); border: 1px solid var(--ice); }
     .atlas-reveal.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
     .atlas-reveal-image { display: block; width: 100%; height: clamp(145px, 18vw, 180px); object-fit: cover; }
@@ -239,7 +240,7 @@
         </p>
 </div>
 </aside>
-<div class="map-canvas"><div aria-label="Карта 2ГИС" id="map"></div><div class="atlas-reveal" id="atlas-reveal" aria-hidden="true"><img class="atlas-reveal-image" id="atlas-reveal-image" alt=""/><span class="atlas-reveal-caption"><small>ФОТО НАПРАВЛЕНИЯ</small><span id="atlas-reveal-title"></span></span></div><div class="map-notice" id="map-notice" role="status">Загружаем карту 2ГИС…</div></div>
+<div class="map-canvas"><div aria-label="Карта 2ГИС" id="map"></div><p class="atlas-map-hint" id="atlas-map-hint" role="status" hidden></p><div class="atlas-reveal" id="atlas-reveal" aria-hidden="true"><img class="atlas-reveal-image" id="atlas-reveal-image" alt=""/><span class="atlas-reveal-caption"><small>ФОТО НАПРАВЛЕНИЯ</small><span id="atlas-reveal-title"></span></span></div><div class="map-notice" id="map-notice" role="status">Загружаем карту 2ГИС…</div></div>
 </div>
 </main>
 <script>
@@ -260,6 +261,10 @@
     }
     toggle.addEventListener('click', () => setPanel(toggle.getAttribute('aria-expanded') !== 'true'));
     layout.addEventListener('rg:show-place', () => { if (narrow.matches) setPanel(true); });
+    layout.addEventListener('rg:atlas-selected', () => {
+      // On a phone the expanded bottom sheet otherwise covers the new marker.
+      if (narrow.matches) { setPanel(false); toggle.focus({ preventScroll: true }); }
+    });
     narrow.addEventListener('change', syncLayout);
     syncLayout();
   })();
@@ -317,6 +322,7 @@
       let userLocationMarker = null;
       let atlasMarker = null;
 
+      const atlasHint = document.getElementById('atlas-map-hint');
       const reveal = document.getElementById('atlas-reveal');
       const revealImage = document.getElementById('atlas-reveal-image');
       const revealTitle = document.getElementById('atlas-reveal-title');
@@ -330,6 +336,7 @@
       function showAtlasReveal(point) {
         if (!point || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) return;
         revealWanted = true;
+        atlasHint.hidden = true;
         revealPoint = point;
         // The SDK reports coordinates relative to #map. Keep the preview inside
         // the map and above the marker without covering the marker hit area.
@@ -384,6 +391,11 @@
           map.setCenter(place.center, { animate, duration: 1200 });
           map.setZoom(10, { animate, duration: 1200 });
           status.textContent = `Карта приближена к точке ${place.title}. Ищите места рядом или выберите точки маршрута.`;
+          atlasHint.textContent = matchMedia('(hover: hover)').matches
+            ? 'Наведите на бирюзовую метку, чтобы раскрыть фото.'
+            : 'Нажмите на бирюзовую метку, чтобы раскрыть фото.';
+          atlasHint.hidden = false;
+          document.querySelector('.layout').dispatchEvent(new CustomEvent('rg:atlas-selected'));
         });
       });
 
@@ -853,6 +865,7 @@
 });
 
       map.on("error", (event) => {
+        atlasHint.hidden = true;
         mapNotice.hidden = false;
         mapNotice.textContent = "Ошибка карты 2ГИС. Проверьте подключение и попробуйте ещё раз.";
         console.error("Ошибка 2ГИС:", event);
