@@ -425,9 +425,18 @@ main#main-content { overflow: visible; }
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
+    .rg-story-image-detail img {
+      animation: rg-story-image-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
     @keyframes rg-story-image-enter {
       from { transform: scale(1.08); }
       to { transform: scale(1.025); }
+    }
+    @keyframes rg-story-image-depth {
+      from { transform: scale(1.1) translateY(3%); }
+      to { transform: scale(1.1) translateY(-3%); }
     }
   }
 }

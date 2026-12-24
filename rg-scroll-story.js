@@ -51,7 +51,7 @@
       running.delete(scene);
     }
     function reveal(scene) {
-      if (motion.matches) return;
+      if (motion.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       cancelScene(scene);
       const animations = [];
       const image = scene.querySelector('.rg-story-image-main');
@@ -70,6 +70,10 @@
         ], { duration: 650, delay: 80 + index * 85, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
       });
       running.set(scene, animations);
+      // A preference change may land between the observer callback and paint.
+      requestAnimationFrame(() => {
+        if (motion.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) cancelScene(scene);
+      });
       Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
         if (running.get(scene) === animations) running.delete(scene);
       });

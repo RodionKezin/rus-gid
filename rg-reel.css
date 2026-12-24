@@ -1,0 +1,68 @@
+/* Фотолента: нативный скролл на мобильных, scroll-driven композиция на больших экранах. */
+.rg-reel {
+  --reel-pad: clamp(22px, 5vw, 90px);
+  --reel-gap: clamp(18px, 2.5vw, 36px);
+  --reel-card: clamp(410px, 47vw, 900px);
+  background: var(--ink);
+  color: var(--paper);
+  position: relative;
+}
+.rg-reel-frame { padding: clamp(65px, 7vw, 110px) var(--reel-pad); }
+.rg-reel-heading { display: grid; grid-template-columns: 1fr minmax(200px, .38fr); align-items: end; gap: 24px; padding-bottom: clamp(28px, 3vw, 48px); }
+.rg-reel-kicker { margin: 0 0 20px; color: #efb5a9; font: 600 10px/1.5 var(--mono); letter-spacing: .13em; }
+.rg-reel-kicker span { margin-left: 18px; color: #dad8d0; }
+.rg-reel-heading h2 { margin: 0; color: var(--paper); font: 600 clamp(48px, 6vw, 86px)/.95 var(--serif); letter-spacing: -.035em; }
+.rg-reel-heading h2 em { color: #efb5a9; font-weight: 500; }
+.rg-reel-heading > p { max-width: 320px; margin: 0; color: #d4d3cd; font-size: 14px; line-height: 1.7; }
+.rg-reel-window { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #b8ada0 transparent; }
+.rg-reel-window:focus-visible { outline: 2px solid #efb5a9; outline-offset: 5px; }
+.rg-reel-track { display: flex; gap: var(--reel-gap); width: max-content; }
+.rg-reel-item { flex: 0 0 var(--reel-card); width: var(--reel-card); min-width: 0; margin: 0; }
+.rg-reel-image { overflow: hidden; aspect-ratio: 1.48; background: #555d57; }
+.rg-reel-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rg-reel-image img { transition: transform .9s cubic-bezier(.22,.7,.22,1); }
+  .rg-reel-item:hover img { transform: scale(1.04); }
+}
+.rg-reel-item:nth-child(2) .rg-reel-image img { object-position: center 55%; }
+.rg-reel-item figcaption { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 15px 0 0; }
+.rg-reel-item figcaption span { grid-column: 1 / -1; color: #efb5a9; font: 500 10px/1.4 var(--mono); letter-spacing: .1em; }
+.rg-reel-item figcaption strong { font: 600 clamp(23px, 2.4vw, 34px)/1.1 var(--serif); }
+.rg-reel-item figcaption small { align-self: end; color: #d4d3cd; font-size: 11px; text-align: right; }
+.rg-reel-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 25px; padding-top: 18px; border-top: 1px solid #777c75; color: #d4d3cd; font: 500 10px/1.4 var(--mono); }
+.rg-reel-footer a { text-decoration: underline; text-underline-offset: 3px; }
+.rg-reel-progress { display: none; }
+.rg-reel-hint span { color: #efb5a9; font-size: 17px; }
+
+/* Только в браузерах с нативным view timeline; прокрутка не перехватывается. */
+@supports (animation-timeline: view()) and (view-timeline-name: --reel) and (animation-range: contain 0% contain 100%) and (width: 1cqw) and (overflow: clip) {
+  @media (min-width: 901px) and (min-height: 800px) and (prefers-reduced-motion: no-preference) {
+    .rg-reel { min-height: 190svh; view-timeline-name: --reel; view-timeline-axis: block; }
+    .rg-reel-frame { position: sticky; top: 76px; height: calc(100svh - 76px); display: flex; flex-direction: column; justify-content: center; padding-top: 24px; padding-bottom: 24px; }
+    .rg-reel-window { flex: 0 0 auto; overflow: clip; container-type: inline-size; }
+    .rg-reel-image { aspect-ratio: auto; height: clamp(230px, 35svh, 350px); }
+    .rg-reel-track { animation: rg-reel-travel linear both; animation-timeline: --reel; animation-range: contain 0% contain 100%; }
+    /* Клавиатура может независимо пролистать кадры, не ожидая анимации. */
+    .rg-reel-window:focus-visible { overflow-x: auto; overflow-y: hidden; }
+    .rg-reel-window:focus-visible .rg-reel-track { animation: none; transform: none; }
+    .rg-reel-progress { display: block; flex: 0 1 180px; height: 2px; background: #777c75; }
+    .rg-reel-progress i { display: block; width: 100%; height: 100%; background: #efb5a9; transform-origin: left; animation: rg-reel-progress linear both; animation-timeline: --reel; animation-range: contain 0% contain 100%; }
+    .rg-reel-hint { font-size: 0; }
+    .rg-reel-hint::before { content: 'Прокручивай, чтобы увидеть все кадры'; font-size: 10px; }
+    .rg-reel-hint span { font-size: 17px; }
+    .rg-reel-window:focus-visible ~ .rg-reel-footer .rg-reel-hint::before { content: 'Используй стрелки, чтобы листать кадры'; }
+    @keyframes rg-reel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes rg-reel-travel {
+      from { transform: translateX(0); }
+      to { transform: translateX(min(0px, calc(100cqw - 3 * var(--reel-card) - 2 * var(--reel-gap)))); }
+    }
+  }
+}
+@media (max-width: 900px) {
+  .rg-reel { --reel-card: min(82vw, 520px); }
+  .rg-reel-heading { grid-template-columns: 1fr; }
+  .rg-reel-heading h2 { font-size: clamp(42px, 10vw, 64px); }
+  .rg-reel-heading > p { max-width: 440px; }
+  .rg-reel-window { margin-right: calc(-1 * var(--reel-pad)); padding-right: var(--reel-pad); }
+  .rg-reel-footer { flex-wrap: wrap; }
+}

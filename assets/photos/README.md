@@ -22,3 +22,11 @@
 - Алтай: ArtHouse Studio — https://www.pexels.com/photo/frozen-lake-surrounded-with-wooded-mountains-in-snowy-winter-4318217/ и https://www.pexels.com/photo/snowy-mountains-and-frozen-lake-in-winter-4318183/
 - Камчатка: Александр Максин — https://www.pexels.com/photo/mountain-peak-hidden-beneath-clouds-11112258/; Natalia Malushina — https://www.pexels.com/photo/pond-near-snow-covered-mountains-under-the-sky-8993287/ (повторно используется в Photo Fan).
 - Москва, Красная площадь: Tom D'Arby — https://www.pexels.com/photo/the-moscow-kremlin-square-at-night-5999987/
+
+## Фотолента «В пути к новым историям»
+
+- Санкт-Петербург, Зимняя канавка и Эрмитажный мост: Vitali Adutskevich — https://www.pexels.com/photo/canal-in-st-petersburg-in-evening-14749519/
+- Республика Алтай, горная дорога: Alexander Popovkin — https://www.pexels.com/photo/scenic-mountain-road-in-altai-republic-russia-33805577/
+- Карелия, лесное озеро: Yaroslav Shuraev — https://www.pexels.com/photo/aerial-view-of-the-trees-and-lake-in-the-forest-5563087/
+
+Страницы фотографий указывают местоположение и Pexels Free License: https://www.pexels.com/license/ .
