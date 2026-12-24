@@ -10,7 +10,7 @@ main#main-content { overflow: visible; }
   position: relative;
   isolation: isolate;
   margin: 0;
-  background: #e8e7e0;
+  background: #f3f0e8;
 }
 
 .rg-story-stage {
@@ -18,8 +18,8 @@ main#main-content { overflow: visible; }
   min-height: calc(100svh - var(--rg-story-header-offset));
   height: calc(100svh - var(--rg-story-header-offset));
   overflow: hidden;
-  background: #e8e7e0;
-  color: #17221f;
+  background: #f3f0e8;
+  color: #171918;
   transform: translateZ(0);
 }
 
@@ -45,7 +45,7 @@ main#main-content { overflow: visible; }
 
 .rg-story-signature i {
   margin: 0 7px;
-  color: #c84b33;
+  color: #9b2f20;
   font-style: normal;
 }
 
@@ -74,9 +74,9 @@ main#main-content { overflow: visible; }
 }
 
 .rg-story-scene {
-  --scene-bg: #e8e7e0;
-  --scene-ink: #17221f;
-  --scene-accent: #c84b33;
+  --scene-bg: #f3f0e8;
+  --scene-ink: #171918;
+  --scene-accent: #9b2f20;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -85,19 +85,18 @@ main#main-content { overflow: visible; }
   visibility: hidden;
   opacity: 0;
   clip-path: inset(0 0 100% 0);
-  will-change: clip-path, opacity;
 }
 
 .rg-story-scene[data-story-scene="1"] {
-  --scene-bg: #d4c9b4;
-  --scene-ink: #25251e;
-  --scene-accent: #a4462f;
+  --scene-bg: #c9d1c4;
+  --scene-ink: #171918;
+  --scene-accent: #9b2f20;
 }
 
 .rg-story-scene[data-story-scene="2"] {
-  --scene-bg: #182226;
-  --scene-ink: #f0eee6;
-  --scene-accent: #d5dc8a;
+  --scene-bg: #171918;
+  --scene-ink: #f6f2ea;
+  --scene-accent: #dfa991;
 }
 
 .rg-story-scene.is-active {
@@ -125,7 +124,6 @@ main#main-content { overflow: visible; }
   margin: 0;
   overflow: hidden;
   background: #aaa;
-  will-change: transform, clip-path;
 }
 
 .rg-story-image img {
@@ -150,10 +148,10 @@ main#main-content { overflow: visible; }
 
 .rg-story-image-detail {
   z-index: 4;
-  top: 18%;
-  right: 8%;
-  width: 24%;
-  height: 31%;
+  top: 13%;
+  right: 7.5%;
+  width: 25%;
+  height: 29%;
   border: 7px solid var(--scene-bg);
   transform: rotate(2.2deg);
 }
@@ -178,10 +176,9 @@ main#main-content { overflow: visible; }
 .rg-story-copy {
   position: absolute;
   z-index: 6;
-  top: 31%;
+  top: 48%;
   right: 7.5%;
-  width: min(34%, 470px);
-  will-change: transform, opacity;
+  width: min(31%, 420px);
 }
 
 .rg-story-overline {
@@ -197,8 +194,8 @@ main#main-content { overflow: visible; }
 .rg-story-copy h2 {
   margin: 0;
   color: var(--scene-ink) !important;
-  font-family: Georgia, 'Times New Roman', serif !important;
-  font-size: clamp(58px, 7.4vw, 124px) !important;
+  font-family: var(--serif) !important;
+  font-size: clamp(48px, 5vw, 84px) !important;
   font-weight: 700 !important;
   line-height: .82 !important;
   letter-spacing: -.075em !important;
@@ -298,7 +295,7 @@ main#main-content { overflow: visible; }
   opacity: .65;
 }
 
-/* GSAP enhances the story; this CSS state is also the no-JS fallback. */
+/* Главы в естественном потоке: без pin и наложенных состояний. */
 .rg-story.is-static .rg-story-stage {
   height: auto;
   min-height: 0;
@@ -315,6 +312,7 @@ main#main-content { overflow: visible; }
 }
 .rg-story.is-static .rg-story-scenes { position: static; display: grid; }
 .rg-story.is-static .rg-story-scene {
+  scroll-margin-top: var(--rg-story-header-offset);
   position: relative;
   display: block;
   min-height: 680px;
@@ -324,30 +322,7 @@ main#main-content { overflow: visible; }
   clip-path: none;
 }
 
-/* The pinned story can also change the navigation's contrast for its final scene. */
-body.rg-story-theme-dark .rg-site-header {
-  background: rgba(24, 34, 38, .94) !important;
-  border-bottom-color: rgba(255,255,255,.15) !important;
-  box-shadow: 0 6px 24px rgba(0,0,0,.12) !important;
-}
-body.rg-story-theme-dark .rg-brand,
-body.rg-story-theme-dark .rg-brand-name,
-body.rg-story-theme-dark .rg-nav a {
-  color: #f0eee6 !important;
-}
-body.rg-story-theme-dark .rg-brand-name span { color: #d5dc8a !important; }
-body.rg-story-theme-dark .rg-nav a:hover,
-body.rg-story-theme-dark .rg-nav a.active,
-body.rg-story-theme-dark .rg-nav a[aria-current="page"] {
-  background: rgba(255,255,255,.12) !important;
-  color: #d5dc8a !important;
-}
-body.rg-story-theme-dark .rg-favorite-link,
-body.rg-story-theme-dark .rg-menu-button {
-  color: #f0eee6 !important;
-  background: rgba(255,255,255,.08) !important;
-  border-color: rgba(255,255,255,.2) !important;
-}
+/* Навигация остаётся на бумажном фоне во всех главах. */
 
 @media (max-width: 980px) and (min-width: 761px) {
   .rg-story-copy { right: 5%; width: 37%; }
@@ -409,9 +384,9 @@ body.rg-story-theme-dark .rg-menu-button {
     grid-row: 1;
   }
   .rg-story-image-detail {
-    top: auto;
+    top: clamp(130px, 35vw, 235px);
     right: 0;
-    bottom: 36%;
+    bottom: auto;
     width: 30%;
     height: 27vw;
     min-height: 98px;
@@ -439,4 +414,29 @@ body.rg-story-theme-dark .rg-menu-button {
 
 @media (prefers-reduced-motion: reduce) {
   .rg-story *, .rg-story *::before, .rg-story *::after { transition: none !important; animation: none !important; }
+}
+
+/* Если браузер поддерживает scroll-driven animations, изображение мягко
+   меняет масштаб. Текст и навигация остаются доступными без этой поддержки. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rg-story-image-main img {
+      animation: rg-story-image-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .rg-story-image-detail img {
+      animation: rg-story-image-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes rg-story-image-enter {
+      from { transform: scale(1.08); }
+      to { transform: scale(1.025); }
+    }
+    @keyframes rg-story-image-depth {
+      from { transform: scale(1.1) translateY(3%); }
+      to { transform: scale(1.1) translateY(-3%); }
+    }
+  }
 }

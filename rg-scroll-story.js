@@ -1,159 +1,98 @@
 (() => {
   const section = document.getElementById('rg-scroll-story');
-  const stage = document.getElementById('rg-story-stage');
-  if (!section || !stage) return;
+  if (!section) return;
 
-  const scenes = Array.from(section.querySelectorAll('[data-story-scene]'));
-  const steps = Array.from(section.querySelectorAll('[data-story-go]'));
+  // Chapters live in normal document flow. There is no pin, scroll hijacking,
+  // animated stack or delayed layout change when an external library loads.
+  const scenes = [...section.querySelectorAll('[data-story-scene]')];
+  const steps = [...section.querySelectorAll('[data-story-go]')];
   const status = document.getElementById('rg-story-status');
   const names = ['БАЙКАЛ', 'АЛТАЙ', 'КАМЧАТКА'];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const desktop = () => window.matchMedia('(min-width: 761px)').matches;
-  let timeline = null;
-  let current = 0;
-  let staticMode = false;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let current = -1;
 
   function setActive(index) {
-    current = Math.max(0, Math.min(scenes.length - 1, index));
-    scenes.forEach((scene, i) => {
-      // GSAP controls visibility on desktop; toggling the CSS active class here
-      // would skip the in-progress clip-path wipe. The class is only for the
-      // initial/static state, while aria-hidden follows the current chapter.
-      scene.setAttribute('aria-hidden', i === current ? 'false' : 'true');
-    });
-    document.body.classList.toggle('rg-story-theme-dark', current === 2 && !!timeline);
+    if (index < 0 || index >= scenes.length || current === index) return;
+    current = index;
     steps.forEach((step, i) => {
-      step.classList.toggle('is-active', i === current);
-      if (i === current) step.setAttribute('aria-current', 'step');
+      step.classList.toggle('is-active', i === index);
+      if (i === index) step.setAttribute('aria-current', 'step');
       else step.removeAttribute('aria-current');
     });
-    if (status) status.textContent = `${String(current + 1).padStart(2, '0')} / 03  ${names[current]}`;
+    if (status) status.textContent = `${String(index + 1).padStart(2, '0')} / 03  ${names[index]}`;
   }
 
-  function showStatic() {
-    staticMode = true;
-    section.classList.add('is-static');
-    scenes.forEach((scene) => {
-      scene.style.opacity = '1';
-      scene.style.visibility = 'visible';
-      scene.style.clipPath = 'none';
-      scene.setAttribute('aria-hidden', 'false');
-    });
-  }
-
-  function initGsapStory() {
-    if (!window.gsap || !window.ScrollTrigger || !desktop() || reduceMotion) {
-      showStatic();
-      return;
-    }
-
-    gsap.registerPlugin(ScrollTrigger);
-    staticMode = false;
-    section.classList.remove('is-static');
-    document.body.classList.remove('rg-story-theme-dark');
-
-    // Set the initial stack explicitly; all scenes remain in the DOM for screen readers.
-    gsap.set(scenes, { autoAlpha: 0, clipPath: 'inset(0% 0% 100% 0%)' });
-    gsap.set(scenes[0], { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)' });
-
-    timeline = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top+=76',
-        end: () => `+=${Math.round(window.innerHeight * 2.05)}`,
-        pin: stage,
-        pinSpacing: true,
-        scrub: 0.85,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate(self) {
-          const index = self.progress < 0.36 ? 0 : (self.progress < 0.81 ? 1 : 2);
-          if (index !== current) setActive(index);
-        },
-        onLeave() { document.body.classList.remove('rg-story-theme-dark'); },
-        onLeaveBack() { document.body.classList.remove('rg-story-theme-dark'); },
-        onEnterBack() { document.body.classList.toggle('rg-story-theme-dark', current === 2); }
-      }
-    });
-
-    // Each new image wipes upward into the previous scene. Copy and detail photo
-    // move only a short distance so the effect remains legible and not nauseating.
-    timeline.to(scenes[0], { autoAlpha: 0, duration: 0.18 }, 0.78);
-    timeline.fromTo(scenes[1],
-      { autoAlpha: 1, clipPath: 'inset(100% 0% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42 }, 0.80
-    );
-    timeline.fromTo(scenes[1].querySelector('.rg-story-image-detail'),
-      { y: 24, rotate: 5 }, { y: 0, rotate: 2.2, duration: 0.32 }, 0.94
-    );
-    timeline.to(scenes[1], { autoAlpha: 0, duration: 0.18 }, 1.78);
-    timeline.fromTo(scenes[2],
-      { autoAlpha: 1, clipPath: 'inset(100% 0% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42 }, 1.80
-    );
-    timeline.fromTo(scenes[2].querySelector('.rg-story-image-detail'),
-      { y: 24, rotate: -2 }, { y: 0, rotate: 2.2, duration: 0.32 }, 1.94
-    );
-
-    // Short travel for the title rather than large parallax or continuous wobble.
-    scenes.forEach((scene) => {
-      const copy = scene.querySelector('.rg-story-copy');
-      const mainImage = scene.querySelector('.rg-story-image-main img');
-      if (copy) gsap.set(copy, { y: 14 });
-      if (mainImage) gsap.set(mainImage, { scale: 1.04 });
-    });
-    timeline.to(scenes[0].querySelector('.rg-story-copy'), { y: 0, duration: 0.45 }, 0.05);
-    timeline.to(scenes[1].querySelector('.rg-story-copy'), { y: 0, duration: 0.35 }, 0.88);
-    timeline.to(scenes[2].querySelector('.rg-story-copy'), { y: 0, duration: 0.35 }, 1.88);
-    timeline.to(scenes[0].querySelector('.rg-story-image-main img'), { scale: 1, duration: 0.8 }, 0.08);
-    timeline.to(scenes[1].querySelector('.rg-story-image-main img'), { scale: 1, duration: 0.75 }, 0.86);
-    timeline.to(scenes[2].querySelector('.rg-story-image-main img'), { scale: 1, duration: 0.75 }, 1.86);
-
-    ScrollTrigger.refresh();
-  }
-
-  // Chapter controls work both with the pinned GSAP version and the static fallback.
-  steps.forEach((step) => {
+  steps.forEach((step, index) => {
     step.addEventListener('click', () => {
-      const index = Number(step.dataset.storyGo);
-      if (!Number.isFinite(index)) return;
-      const trigger = timeline && timeline.scrollTrigger;
-      if (trigger && !staticMode) {
-        const progress = [0.02, 0.53, 0.96][index];
-        const y = trigger.start + (trigger.end - trigger.start) * progress;
-        window.scrollTo({ top: y, behavior: 'smooth' });
-      } else if (scenes[index]) {
-        scenes[index].scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      }
+      scenes[index]?.scrollIntoView({ behavior: motion.matches ? 'auto' : 'smooth', block: 'start' });
     });
   });
 
-  // Wait until the two deferred CDN libraries have had a chance to load.
-  if (window.gsap && window.ScrollTrigger) {
-    initGsapStory();
-  } else {
-    let attempts = 0;
-    const waitForLibraries = window.setInterval(() => {
-      attempts += 1;
-      if (window.gsap && window.ScrollTrigger) {
-        window.clearInterval(waitForLibraries);
-        initGsapStory();
-      } else if (attempts >= 30) {
-        window.clearInterval(waitForLibraries);
-        showStatic();
-      }
-    }, 100);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(() => {
+      // Read current geometry, not just changed entries: callbacks may contain
+      // an outgoing and incoming chapter during rapid reverse scrolling.
+      const center = window.innerHeight / 2;
+      const visible = scenes.map((scene, index) => ({ index, rect: scene.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.bottom > 0 && rect.top < window.innerHeight)
+        .sort((a, b) => Math.abs((a.rect.top + a.rect.bottom) / 2 - center) - Math.abs((b.rect.top + b.rect.bottom) / 2 - center))[0];
+      if (visible) setActive(visible.index);
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    scenes.forEach(scene => observer.observe(scene));
   }
-
-  window.addEventListener('resize', () => {
-    if (timeline && !desktop()) {
-      timeline.scrollTrigger && timeline.scrollTrigger.kill(true);
-      timeline.kill();
-      timeline = null;
-      showStatic();
-    } else if (window.ScrollTrigger) {
-      window.ScrollTrigger.refresh();
+  // Each chapter animates independently as it enters the viewport. Nothing is
+  // pinned or hidden until JS starts, and exiting chapters never remain stacked.
+  if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function') {
+    const inView = new WeakSet();
+    const running = new Map();
+    function cancelScene(scene) {
+      const animations = running.get(scene) || [];
+      animations.forEach(animation => animation.cancel());
+      running.delete(scene);
     }
-  }, { passive: true });
+    function reveal(scene) {
+      if (motion.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cancelScene(scene);
+      const animations = [];
+      const image = scene.querySelector('.rg-story-image-main');
+      const detail = scene.querySelector('.rg-story-image-detail');
+      if (image) animations.push(image.animate([
+        { opacity: .65, clipPath: 'inset(8% 0 8% 0)' },
+        { opacity: 1, clipPath: 'inset(0 0 0 0)' }
+      ], { duration: 820, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
+      if (detail) animations.push(detail.animate([
+        { opacity: .6, translate: '0 18px' }, { opacity: 1, translate: '0 0' }
+      ], { duration: 760, delay: 100, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
+      scene.querySelectorAll('.rg-story-overline, .rg-story-copy h2, .rg-story-description, .rg-story-link').forEach((item, index) => {
+        const targetOpacity = index === 2 ? .8 : 1;
+        animations.push(item.animate([
+          { opacity: targetOpacity * .68, translate: '0 20px' }, { opacity: targetOpacity, translate: '0 0' }
+        ], { duration: 650, delay: 80 + index * 85, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
+      });
+      running.set(scene, animations);
+      // A preference change may land between the observer callback and paint.
+      requestAnimationFrame(() => {
+        if (motion.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) cancelScene(scene);
+      });
+      Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+        if (running.get(scene) === animations) running.delete(scene);
+      });
+    }
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
+        if (!isIntersecting) {
+          inView.delete(target);
+          cancelScene(target);
+        } else if (intersectionRatio >= .12 && !inView.has(target)) {
+          inView.add(target);
+          reveal(target);
+        }
+      });
+    }, { threshold: [0, .12] });
+    scenes.forEach(scene => revealObserver.observe(scene));
+    motion.addEventListener('change', () => {
+      if (motion.matches) [...running.keys()].forEach(cancelScene);
+    });
+  }
+  setActive(0);
 })();

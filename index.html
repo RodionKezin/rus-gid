@@ -6,1457 +6,32 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="Рус Гид — яркий путеводитель по городам, маршрутам и впечатлениям России." name="description"/>
 <title>Рус Гид — путешествия по России</title>
-<link href="https://images.unsplash.com" rel="preconnect"/>
+<script>
+  // Короткая заставка только при первом входе в текущей вкладке.
+  try {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('rg-intro-seen')) {
+      document.documentElement.classList.add('rg-intro');
+      sessionStorage.setItem('rg-intro-seen', '1');
+    }
+  } catch (_) { /* Контент сразу доступен, если хранилище отключено. */ }
+</script>
+<link href="https://images.pexels.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@700;800&amp;display=swap" rel="stylesheet"/>
-<style>
-    :root {
-      --ink: #17213f;
-      --muted: #68738f;
-      --line: #e8ecf4;
-      --paper: #ffffff;
-      --soft: #f6f8fc;
-      --blue: #2367ff;
-      --blue-dark: #174bd1;
-      --violet: #7047eb;
-      --orange: #ff7a26;
-      --pink: #f24186;
-      --mint: #dff8ed;
-      --yellow: #fff1b8;
-      --shadow: 0 18px 55px rgba(33, 57, 120, .13);
-      --radius: 26px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      background: var(--soft);
-      color: var(--ink);
-      font-family: "Manrope", Arial, sans-serif;
-      line-height: 1.5;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .skip-link {
-      position: fixed;
-      top: -70px;
-      left: 18px;
-      z-index: 100;
-      padding: 11px 16px;
-      border-radius: 12px;
-      background: var(--ink);
-      color: #fff;
-      transition: top .2s ease;
-    }
-
-    .skip-link:focus {
-      top: 14px;
-    }
-
-    .container {
-      width: min(1180px, calc(100% - 36px));
-      margin: 0 auto;
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      border-bottom: 1px solid rgba(230, 235, 245, .85);
-      background: rgba(255, 255, 255, .86);
-      backdrop-filter: blur(18px);
-    }
-
-    .header-row {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -.7px;
-      white-space: nowrap;
-    }
-
-    .brand-mark {
-      width: 37px;
-      height: 37px;
-      display: grid;
-      place-items: center;
-      border-radius: 13px;
-      color: white;
-      font-size: 20px;
-      background: linear-gradient(140deg, var(--blue), var(--violet));
-      box-shadow: 0 8px 18px rgba(56, 78, 210, .28);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .nav a {
-      padding: 9px 12px;
-      border-radius: 12px;
-      color: #4c5874;
-      font-size: 14px;
-      font-weight: 700;
-      transition: background .2s ease, color .2s ease;
-    }
-
-    .nav a:hover,
-    .nav a.active {
-      color: var(--blue);
-      background: #eef3ff;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .favorite-link {
-      min-height: 42px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 13px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: white;
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .counter {
-      display: grid;
-      place-items: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #f54c79;
-      color: #fff;
-      font-size: 11px;
-    }
-
-    .menu-button {
-      display: none;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: #fff;
-      color: var(--ink);
-      font-size: 21px;
-    }
-
-    .hero {
-
-position: relative;
-      min-height: 650px;
-      overflow: hidden;
-      background:
-        linear-gradient(90deg, rgba(13, 24, 64, .86) 0%, rgba(14, 26, 72, .49) 54%, rgba(20, 28, 65, .05) 100%),
-        url("https://images.unsplash.com/photo-1556610961-2fecc5927173?auto=format&fit=crop&w=2200&q=86") center / cover;
-      color: #fff;
-    }
-
-    .hero::before,
-    .hero::after {
-      position: absolute;
-      content: "";
-      border-radius: 999px;
-      filter: blur(2px);
-      opacity: .85;
-    }
-
-    .hero::before {
-      width: 290px;
-      height: 290px;
-      right: 8%;
-      top: 10%;
-      background: rgba(255, 171, 44, .28);
-    }
-
-    .hero::after {
-      width: 220px;
-      height: 220px;
-      left: 41%;
-      bottom: -100px;
-      background: rgba(80, 101, 255, .32);
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      padding: 104px 0 66px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border: 1px solid rgba(255,255,255,.25);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .14);
-      font-size: 13px;
-      font-weight: 800;
-      backdrop-filter: blur(10px);
-    }
-
-    .hero h1 {
-      max-width: 790px;
-      margin: 22px 0 16px;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(46px, 7vw, 82px);
-      line-height: .98;
-      letter-spacing: -3px;
-    }
-
-    .hero h1 span {
-      color: #ffd84f;
-    }
-
-    .hero-copy {
-      max-width: 610px;
-      margin: 0;
-      color: rgba(255,255,255,.88);
-      font-size: 18px;
-      line-height: 1.7;
-    }
-
-    .trip-search {
-      max-width: 940px;
-      display: grid;
-      grid-template-columns: 1.7fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-      margin-top: 35px;
-      padding: 12px;
-      border: 1px solid rgba(255,255,255,.23);
-      border-radius: 22px;
-      background: rgba(255,255,255,.96);
-      box-shadow: 0 22px 48px rgba(0,0,0,.19);
-    }
-
-    .input-group {
-      position: relative;
-    }
-
-    .input-group label {
-      display: block;
-      margin: 3px 0 5px 13px;
-      color: #71809d;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .7px;
-      text-transform: uppercase;
-    }
-
-    .input-group input,
-    .input-group select {
-      width: 100%;
-      height: 47px;
-      padding: 0 13px;
-      border: 1px solid #e2e7f1;
-      border-radius: 13px;
-      outline: 0;
-      background: #fff;
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .input-group input:focus,
-    .input-group select:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 4px rgba(35,103,255,.11);
-    }
-
-    .primary-button {
-      min-height: 47px;
-      padding: 0 20px;
-      border: 0;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--blue), var(--violet));
-      color: white;
-      font-size: 14px;
-      font-weight: 800;
-      box-shadow: 0 10px 22px rgba(55, 83, 220, .28);
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .primary-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 15px 26px rgba(55, 83, 220, .35);
-    }
-
-    .hero-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 28px;
-      margin-top: 45px;
-    }
-
-    .stat {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .stat strong {
-      font-size: 23px;
-    }
-
-    .stat span {
-      color: rgba(255,255,255,.7);
-      font-size: 13px;
-    }
-
-    main {
-      overflow: hidden;
-    }
-
-    .section {
-      padding: 90px 0;
-    }
-
-    .section-soft {
-      background: #fff;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 20px;
-      margin-bottom: 28px;
-    }
-
-    .section-kicker {
-      margin: 0 0 8px;
-      color: var(--orange);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    h2 {
-margin: 0;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(31px, 4vw, 48px);
-      letter-spacing: -1.5px;
-      line-height: 1.05;
-    }
-
-    .section-description {
-      max-width: 440px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .text-link {
-      color: var(--blue);
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .text-link:hover {
-      text-decoration: underline;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 27px;
-    }
-
-    .chip {
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: #fff;
-      color: #55617d;
-      font-size: 13px;
-      font-weight: 800;
-      transition: .2s ease;
-    }
-
-    .chip:hover,
-    .chip.active {
-      border-color: transparent;
-      background: var(--ink);
-      color: #fff;
-      box-shadow: 0 7px 15px rgba(23,33,63,.15);
-    }
-
-    .city-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 18px;
-    }
-
-    .city-card {
-      position: relative;
-      min-height: 285px;
-      grid-column: span 4;
-      overflow: hidden;
-      border-radius: var(--radius);
-      background: #dbe3f4;
-      color: white;
-      box-shadow: 0 12px 24px rgba(33, 53, 106, .11);
-      transition: transform .25s ease, box-shadow .25s ease;
-    }
-
-    .city-card.large {
-      grid-column: span 8;
-    }
-
-    .city-card:hover {
-      transform: translateY(-7px);
-      box-shadow: var(--shadow);
-    }
-
-    .city-card img {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      inset: 0;
-      transition: transform .45s ease;
-    }
-
-    .city-card:hover img {
-      transform: scale(1.06);
-    }
-
-    .city-card::after {
-      position: absolute;
-      content: "";
-      inset: 0;
-      background: linear-gradient(180deg, rgba(9,15,42,.08) 28%, rgba(9,15,42,.9) 100%);
-    }
-
-    .city-content {
-      position: absolute;
-      z-index: 1;
-      right: 22px;
-      bottom: 20px;
-      left: 22px;
-    }
-
-    .city-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-      color: rgba(255,255,255,.82);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .city-title {
-      margin: 0;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 30px;
-    }
-
-    .save-button {
-      position: absolute;
-      z-index: 2;
-      top: 17px;
-      right: 17px;
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border: 0;
-      border-radius: 14px;
-      background: rgba(255,255,255,.91);
-      color: var(--ink);
-      font-size: 19px;
-      box-shadow: 0 8px 16px rgba(10,20,54,.18);
-    }
-
-    .save-button.saved {
-      background: #f54c79;
-      color: #fff;
-    }
-
-    .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
-    }
-
-    .mood-card {
-      min-height: 178px;
-      padding: 22px 18px;
-      border-radius: 23px;
-      color: var(--ink);
-      transition: transform .2s ease;
-    }
-
-    .mood-card:hover {
-      transform: translateY(-5px) rotate(-.5deg);
-    }
-
-    .mood-card:nth-child(1) { background: #ffefc7; }
-    .mood-card:nth-child(2) { background: #dceaff; }
-    .mood-card:nth-child(3) { background: #eadfff; }
-    .mood-card:nth-child(4) { background: #d7f7e5; }
-    .mood-card:nth-child(5) { background: #ffe0ea; }
-
-    .mood-icon {
-      display: grid;
-      place-items: center;
-      width: 48px;
-      height: 48px;
-      margin-bottom: 35px;
-      border-radius: 16px;
-      background: rgba(255,255,255,.74);
-      font-size: 24px;
-    }
-
-    .mood-card h3 {
-      margin: 0 0 5px;
-      font-size: 16px;
-    }
-
-    .mood-card p {
-      margin: 0;
-      color: rgba(23,33,63,.66);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .route-grid {
-display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .route-card {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fff;
-      box-shadow: 0 10px 25px rgba(33, 53, 106, .05);
-      transition: transform .22s ease, box-shadow .22s ease;
-    }
-
-    .route-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow);
-    }
-
-    .route-image {
-      position: relative;
-      height: 205px;
-      overflow: hidden;
-    }
-
-    .route-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .route-day {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: #fff;
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .route-body {
-      padding: 20px;
-    }
-
-    .route-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      color: #8591aa;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .route-card h3 {
-      margin: 8px 0 9px;
-      font-size: 19px;
-      letter-spacing: -.4px;
-    }
-
-    .route-card p {
-      min-height: 46px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .route-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .rating {
-      color: #f49b17;
-    }
-
-    .guide-box {
-      display: grid;
-      grid-template-columns: 1.05fr .95fr;
-      align-items: stretch;
-      overflow: hidden;
-      border-radius: 32px;
-      background: linear-gradient(120deg, #2a54d8, #7443d8);
-      color: #fff;
-      box-shadow: 0 20px 50px rgba(59,65,184,.23);
-    }
-
-    .guide-copy {
-      padding: 58px;
-    }
-
-    .guide-copy .section-kicker {
-      color: #ffdf66;
-    }
-
-    .guide-copy h2 {
-      max-width: 520px;
-    }
-
-    .guide-copy p {
-      max-width: 510px;
-      margin: 19px 0 27px;
-      color: rgba(255,255,255,.8);
-    }
-
-    .guide-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
-      margin: 0 0 30px;
-      padding: 0;
-      list-style: none;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .guide-list li::before {
-      content: "✓";
-      display: inline-grid;
-      place-items: center;
-      width: 19px;
-      height: 19px;
-      margin-right: 7px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.18);
-      color: #ffe27a;
-    }
-
-    .guide-button {
-      padding: 13px 18px;
-      border: 0;
-      border-radius: 13px;
-      background: #fff;
-      color: var(--blue);
-      font-weight: 800;
-      box-shadow: 0 10px 20px rgba(18,29,104,.2);
-    }
-
-    .guide-photo {
-      min-height: 400px;
-      background:
-        linear-gradient(180deg, rgba(34,40,110,.03), rgba(34,30,103,.15)),
-        url("https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=85") center / cover;
-    }
-
-    .newsletter {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 25px;
-      padding: 37px 42px;
-      border: 1px solid #ffe5ae;
-      border-radius: 28px;
-      background: linear-gradient(90deg, #fff2cb, #fff9e7);
-    }
-
-    .newsletter h2 {
-      font-size: 31px;
-    }
-
-    .newsletter p {
-      margin: 7px 0 0;
-      color: #6a5d42;
-      font-size: 14px;
-    }
-
-    .subscribe-form {
-      display: flex;
-      min-width: min(100%, 420px);
-      gap: 9px;
-    }
-
-    .subscribe-form input {
-      flex: 1;
-      min-width: 0;
-      height: 47px;
-      padding: 0 14px;
-      border: 1px solid #ead9ab;
-      border-radius: 13px;
-      outline: 0;
-      background: #fff;
-    }
-
-    .subscribe-form input:focus {
-      border-color: var(--orange);
-      box-shadow: 0 0 0 4px rgba(255,122,38,.13);
-      
-}
-
-    .chat-launcher {
-      position: fixed;
-      z-index: 75;
-      right: 24px;
-      bottom: 24px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 17px;
-      border: 0;
-      border-radius: 17px;
-      background: linear-gradient(135deg, var(--blue), var(--violet));
-      color: #fff;
-      font-weight: 800;
-      box-shadow: 0 15px 30px rgba(43, 75, 211, .35);
-    }
-
-    .chat-launcher span:first-child {
-      font-size: 20px;
-    }
-
-    .chat-window {
-      position: fixed;
-      z-index: 80;
-      right: 24px;
-      bottom: 86px;
-      width: min(390px, calc(100vw - 32px));
-      overflow: hidden;
-      border: 1px solid #e4e8f4;
-      border-radius: 23px;
-      background: #fff;
-      box-shadow: 0 22px 65px rgba(21, 35, 91, .25);
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(15px) scale(.97);
-      transition: .22s ease;
-    }
-
-    .chat-window.open {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-    }
-
-    .chat-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 17px 18px;
-      background: linear-gradient(135deg, #2867f8, #7345e8);
-      color: #fff;
-    }
-
-    .chat-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .chat-avatar {
-      display: grid;
-      place-items: center;
-      width: 35px;
-      height: 35px;
-      border-radius: 12px;
-      background: rgba(255,255,255,.18);
-      font-size: 19px;
-    }
-
-    .chat-title strong,
-    .chat-title span {
-      display: block;
-    }
-
-    .chat-title strong {
-      font-size: 14px;
-    }
-
-    .chat-title span {
-      color: rgba(255,255,255,.74);
-      font-size: 11px;
-    }
-
-    .chat-close {
-      width: 34px;
-      height: 34px;
-      border: 0;
-      border-radius: 10px;
-      background: rgba(255,255,255,.15);
-      color: #fff;
-      font-size: 20px;
-    }
-
-    .chat-messages {
-      height: 310px;
-      overflow-y: auto;
-      padding: 16px;
-      background: #f7f9fd;
-    }
-
-    .message {
-      width: fit-content;
-      max-width: 88%;
-      margin: 0 0 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.48;
-    }
-
-    .message.bot {
-      border-bottom-left-radius: 4px;
-      background: #fff;
-      color: #33415e;
-      box-shadow: 0 3px 12px rgba(37,54,103,.07);
-    }
-
-    .message.user {
-      margin-left: auto;
-      border-bottom-right-radius: 4px;
-      background: #2c66ec;
-      color: #fff;
-    }
-
-    .typing {
-      color: #7b86a2;
-      font-style: italic;
-    }
-
-    .chat-form {
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      border-top: 1px solid var(--line);
-      background: #fff;
-    }
-
-    .chat-form input {
-      flex: 1;
-      min-width: 0;
-      height: 43px;
-      padding: 0 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      outline: 0;
-    }
-
-    .chat-form input:focus {
-      border-color: var(--blue);
-    }
-
-    .chat-form button {
-      width: 43px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--blue);
-      color: #fff;
-      font-size: 18px;
-    }
-
-    .site-footer {
-      padding: 58px 0 25px;
-      background: #182442;
-      color: #fff;
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.6fr repeat(3, 1fr);
-      gap: 35px;
-      padding-bottom: 45px;
-    }
-
-    .footer-brand p {
-      max-width: 300px;
-      color: #aeb9d2;
-      font-size: 13px;
-    }
-
-    .footer-title {
-      margin: 5px 0 13px;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .footer-links {
-      display: grid;
-      gap: 8px;
-    }
-
-    .footer-links a {
-      color: #aeb9d2;
-      font-size: 13px;
-    }
-
-    .footer-links a:hover {
-      color: #fff;
-    }
-
-    .footer-bottom {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      padding-top: 21px;
-border-top: 1px solid rgba(255,255,255,.1);
-      color: #93a0bf;
-      font-size: 12px;
-    }
-
-    .toast {
-      position: fixed;
-      z-index: 120;
-      top: 90px;
-      left: 50%;
-      padding: 12px 15px;
-      border-radius: 13px;
-      background: #1f315c;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      transform: translate(-50%, -20px);
-      pointer-events: none;
-      transition: .25s ease;
-      box-shadow: 0 14px 30px rgba(13,26,68,.2);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    @media (max-width: 900px) {
-      .nav {
-        display: none;
-      }
-
-      .menu-button {
-        display: block;
-      }
-
-      .nav.open {
-        position: absolute;
-        top: 76px;
-        right: 18px;
-        left: 18px;
-        display: grid;
-        padding: 10px;
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        background: #fff;
-        box-shadow: var(--shadow);
-      }
-
-      .trip-search,
-      .guide-box {
-        grid-template-columns: 1fr;
-      }
-
-      .guide-photo {
-        min-height: 260px;
-      }
-
-      .mood-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .newsletter {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .subscribe-form {
-        width: 100%;
-      }
-
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .container {
-        width: min(100% - 28px, 1180px);
-      }
-
-      .header-row {
-        min-height: 66px;
-      }
-
-      .favorite-link {
-        padding: 9px 10px;
-      }
-
-      .favorite-link > span:first-child {
-        display: none;
-      }
-
-      .hero {
-        min-height: 690px;
-      }
-
-      .hero-content {
-        padding: 70px 0 40px;
-      }
-
-      .hero h1 {
-        font-size: 48px;
-        letter-spacing: -2px;
-      }
-
-      .hero-copy {
-        font-size: 16px;
-      }
-
-      .trip-search {
-        gap: 8px;
-        padding: 10px;
-      }
-
-      .city-grid,
-      .route-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .city-card,
-      .city-card.large {
-        grid-column: auto;
-        min-height: 250px;
-      }
-
-      .section {
-        padding: 64px 0;
-      }
-
-      .section-head {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .mood-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .guide-copy {
-        padding: 34px 24px;
-      }
-
-      .guide-list {
-        grid-template-columns: 1fr;
-      }
-
-      .newsletter {
-        padding: 28px 22px;
-      }
-
-      .subscribe-form {
-        flex-direction: column;
-      }
-
-      .subscribe-form .primary-button {
-        width: 100%;
-      }
-
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 25px;
-      }
-
-      .footer-brand {
-        grid-column: 1 / -1;
-      }
-
-      .chat-launcher {
-        right: 14px;
-        bottom: 14px;
-      }
-    }
-    .hero {
-      isolation: isolate;
-    }
-
-    .hero-slides {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-    }
-
-    .hero-slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      visibility: hidden;
-      background-position: center;
-      background-size: cover;
-      transition: opacity .8s ease, visibility .8s ease;
-    }
-
-    .hero-slide.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .hero-slide::after {
-      position: absolute;
-      inset: 0;
-      content: "";
-      background:
-        linear-gradient(90deg, rgba(13, 24, 64, .88), rgba(14, 26, 72, .42), rgba(20, 28, 65, .1)),
-        linear-gradient(0deg, rgba(10, 18, 48, .45), transparent 58%);
-    }
-
-    .slide-spb {
-      background-image: url("https://images.unsplash.com/photo-1556610961-2fecc5927173?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-moscow {
-      background-image: url("https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-baikal {
-      background-image: url("https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-kamchatka {
-      background-image: url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-altai {
-      background-image: url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-karelia {
-      background-image: url("https://images.unsplash.com/photo-1529963183134-61a90db47eaf?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-caucasus {
-      background-image: url("https://images.unsplash.com/photo-1486911278844-a81c5267e227?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .slide-kaliningrad {
-      background-image: url("https://images.unsplash.com/photo-1565610222536-ef125c59da2e?auto=format&fit=crop&w=2200&q=86");
-    }
-
-    .hero-carousel-controls {
-      position: absolute;
-      z-index: 4;
-      top: 28px;
-      right: 0;
-      left: 0;
-      width: min(1180px, calc(100% - 36px));
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-      gap: 14px;
-      margin: auto;
-    }
-        .carousel-actions {
-      padding: 7px;
-      border: 1px solid rgba(255,255,255,.25);
-      border-radius: 17px;
-      background: rgba(10,18,48,.28);
-      backdrop-filter: blur(12px);
-    }
-
-    .carousel-dots {
-      display: none;
-    }
-
-    @media (max-width: 680px) {
-      .hero-carousel-controls {
-        top: 17px;
-        right: 14px;
-        left: auto;
-        width: auto;
-      }
-
-      .carousel-button {
-        min-width: 38px;
-        height: 38px;
-        padding: 0 9px;
-        font-size: 12px;
-      }
-
-      .carousel-button:first-child,
-      .carousel-button:nth-child(2) {
-        font-size: 17px;
-      }
-    }
-
-    .carousel-actions,
-    .carousel-dots {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .carousel-button {
-      min-width: 43px;
-      height: 43px;
-      padding: 0 12px;
-      border: 1px solid rgba(255,255,255,.35);
-      border-radius: 13px;
-      background: rgba(10,18,48,.38);
-      color: #fff;
-      font-weight: 800;
-      backdrop-filter: blur(9px);
-    }
-
-    .carousel-button:hover {
-      background: rgba(255,255,255,.22);
-    }
-
-    .carousel-dot {
-      width: 9px;
-      height: 9px;
-      padding: 0;
-      border: 0;
-      border-radius: 999px;
-      background: rgba(255,255,255,.48);
-    }
-
-    .carousel-dot.active {
-      width: 26px;
-      background: #fff;
-    }
-
-    @media (max-width: 680px) {
-      .hero-carousel-controls {
-        bottom: 16px;
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .carousel-dots {
-        max-width: 100%;
-        overflow-x: auto;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
-      }
-    }
-        .hero {
-      background: #17213f !important;
-    }
-    /* Окно избранного */
-.favorites-dialog {
-  width: min(620px, calc(100% - 28px));
-  max-height: 85vh;
-  max-height: 85dvh;
-  padding: 0;
-  overflow-y: auto;
-  border: 1px solid #e8ecf4;
-  border-radius: 24px;
-  background: #f6f8fc;
-  color: #17213f;
-  box-shadow: 0 24px 80px rgba(13, 24, 64, .3);
-}
-
-.favorites-dialog::backdrop {
-  background: rgba(13, 24, 64, .6);
-}
-
-.favorites-dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px;
-  border-bottom: 1px solid #e8ecf4;
-  background: white;
-}
-
-.favorites-dialog-header h2 {
-  margin: 0;
-  font-family: "Manrope", Arial, sans-serif;
-  font-size: 25px;
-  line-height: 1.2;
-  letter-spacing: -.5px;
-}
-
-.favorites-close {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #e8ecf4;
-  border-radius: 12px;
-  background: white;
-  color: #17213f;
-  font-size: 24px;
-}
-
-.favorites-body {
-  padding: 22px;
-}
-
-.favorites-summary {
-  margin: 0 0 18px;
-  color: #68738f;
-  font-size: 14px;
-}
-
-.favorites-list {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.favorites-item {
-  padding: 18px;
-  border: 1px solid #e8ecf4;
-  border-radius: 17px;
-  background: white;
-}
-
-.favorites-item h3 {
-  margin: 0 0 14px;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-
-.favorites-item-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.favorites-open,
-.favorites-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 9px 14px;
-  border: 0;
-  border-radius: 11px;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.favorites-open {
-  background: #edf2ff;
-  color: #2367ff;
-}
-
-.favorites-open:hover {
-  background: #2367ff;
-  color: white;
-}
-
-.favorites-remove {
-  background: #fff0f3;
-  color: #ae234b;
-}
-
-.favorites-remove:hover {
-  background: #ffe0e8;
-}
-
-.favorites-empty {
-  margin: 0;
-  padding: 25px 10px;
-  color: #68738f;
-  text-align: center;
-  line-height: 1.8;
-}
-
-.favorites-dialog a:focus-visible,
-.favorites-dialog button:focus-visible {
-  outline: 3px solid #2367ff;
-  outline-offset: 3px;
-}
-  </style>
 <link href="shared.css" rel="stylesheet"/>
 <link href="home.css" rel="stylesheet"/>
-<link href="rg-scroll-story.css" rel="stylesheet"/><link href="rg-photo-fan.css" rel="stylesheet"/><script type="importmap">{
+<link href="rg-scroll-story.css" rel="stylesheet"/><link href="rg-photo-fan.css" rel="stylesheet"/><link href="rg-reel.css" rel="stylesheet"/><script type="importmap">{
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
   }
 }</script>
 </head>
 <body class="home-index">
+<div class="rg-entrance" aria-hidden="true">
+  <div class="rg-entrance-inner"><span>РУС ГИД / ПУТЕШЕСТВИЯ ПО РОССИИ</span><strong>Путь начинается здесь<span>.</span></strong><i></i></div>
+</div>
 <a class="skip-link" href="#main-content">Перейти к содержанию</a>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a aria-current="page" class="active" href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><button aria-label="Показать избранное" class="rg-favorite-link" id="show-favorites" type="button"><span>♡ Избранное</span><span class="rg-counter" id="favorite-count">0</span></button><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a aria-current="page" class="active" href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><button aria-label="Показать избранное" class="rg-favorite-link" id="show-favorites" type="button"><span>♡ Избранное</span><span class="rg-counter" id="favorite-count">0</span></button><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
 <main id="main-content">
 <section aria-label="Начало путешествия" class="journey-hero" id="home-hero">
   <div class="journey-wrap">
@@ -1466,11 +41,16 @@ border-top: 1px solid rgba(255,255,255,.1);
         <h1>Россия.<br><em>Ближе, чем кажется.</em></h1>
         <p class="journey-lead">Находи места, собирай маршруты и планируй поездки — от первого вдохновения до реального путешествия.</p>
         <div class="journey-proof" aria-label="Возможности Рус Гида">
-          <span><i aria-hidden="true">✦</i> 85+ направлений</span>
-          <span><i aria-hidden="true">⌁</i> Умный помощник</span>
-          <span><i aria-hidden="true">↗</i> Свои маршруты</span>
+          <span><i aria-hidden="true">01 /</i> Города и регионы</span>
+          <span><i aria-hidden="true">02 /</i> Умный помощник</span>
+          <span><i aria-hidden="true">03 /</i> Свои маршруты</span>
         </div>
       </div>
+
+      <figure class="journey-cover">
+        <img src="https://images.pexels.com/photos/33797089/pexels-photo-33797089.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Зимний берег озера Байкал" width="6936" height="9248" fetchpriority="high" onerror="this.onerror=null;this.src='assets/photos/baikal-sychenko-preview.jpg'" />
+        <figcaption><span>БАЙКАЛ / СИБИРЬ</span><a href="https://www.pexels.com/photo/scenic-winter-view-of-lake-baikal-33797089/" target="_blank" rel="noopener noreferrer">Фото: Константин Сыченко / Pexels ↗</a></figcaption>
+      </figure>
 
       <div class="journey-search-block">
         <div class="journey-search-heading">
@@ -1500,34 +80,44 @@ border-top: 1px solid rgba(255,255,255,.1);
       </div>
     </div>
 
+    <section class="map-preview" aria-labelledby="map-preview-title">
+      <div class="map-preview-heading">
+        <div><p class="section-kicker">ИНСТРУМЕНТ ПУТЕШЕСТВЕННИКА / 2ГИС</p><h2 id="map-preview-title">Карта, с которой<br>начинается путь.</h2></div>
+        <a class="map-preview-link" href="map.html">Открыть карту на весь экран ↗</a>
+      </div>
+      <iframe src="map.html?embed=1" title="Карта 2ГИС: поиск мест и построение маршрутов" loading="lazy" allow="geolocation"></iframe>
+      <p class="map-preview-note">Ищи места, выбирай точки и строй маршруты на карте 2ГИС. На телефоне передвигай карту двумя пальцами.</p>
+    </section>
+    <details class="journey-experiment" id="journey-experiment">
+      <summary>Исследовать экспериментальную схему направлений <span aria-hidden="true">↗</span></summary>
     <div class="journey-map-intro">
-      <span>ИНТЕРАКТИВНАЯ КАРТА НАПРАВЛЕНИЙ</span>
+      <span>СХЕМА НАПРАВЛЕНИЙ</span>
       <span class="journey-map-intro-note"><i aria-hidden="true"></i> Выбери точку — открой новое место</span>
     </div>
     <div class="journey-map-stage" id="journey-map-stage">
       <div class="journey-map-light" aria-hidden="true"></div>
-      <canvas id="russia-canvas" aria-label="Объёмная интерактивная схема России" role="img"></canvas>
+      <canvas aria-describedby="atlas-place" aria-label="Объёмная схема направлений России. Выбирайте направления кнопками под картой." id="russia-canvas" role="img"></canvas>
       <div class="journey-map-fallback" id="russia-map-fallback" aria-hidden="true">
         <svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="presentation">
           <defs>
             <linearGradient id="rg-map-land" x1="0" y1="0" x2=".15" y2="1">
-              <stop offset="0" stop-color="#d6e7d9"/>
-              <stop offset="1" stop-color="#83aaa0"/>
+              <stop offset="0" stop-color="#ddd5c4"/>
+              <stop offset="1" stop-color="#bcb19a"/>
             </linearGradient>
             <filter id="rg-map-shadow" x="-20%" y="-20%" width="140%" height="160%">
-              <feDropShadow dx="0" dy="18" stdDeviation="12" flood-color="#020b0b" flood-opacity=".35"/>
+              <feDropShadow dx="0" dy="18" stdDeviation="12" flood-color="#020b0b" flood-opacity=".08"/>
             </filter>
           </defs>
-          <path d="M34 154 L49 137 67 132 76 111 97 114 111 91 136 98 158 76 183 88 205 72 231 87 253 76 276 89 307 70 337 80 365 61 389 77 418 67 446 87 475 79 498 94 526 84 549 98 571 91 595 104 620 96 646 115 671 107 699 121 724 114 752 133 776 126 803 147 831 143 851 160 876 155 901 173 927 182 944 201 928 218 912 215 895 235 881 229 868 253 851 261 837 281 819 288 808 316 791 323 773 311 761 292 743 286 727 300 704 296 688 311 664 306 648 322 630 311 612 321 591 309 571 319 548 304 524 310 505 300 482 313 458 303 435 317 412 309 390 328 368 318 349 338 326 322 305 335 284 318 264 327 246 311 225 320 206 302 188 311 174 294 157 305 142 286 124 291 114 269 94 269 81 249 60 251 48 233 31 229 25 207 40 191 28 173 Z" fill="url(#rg-map-land)" stroke="#d9e8dc" stroke-width="2.5" filter="url(#rg-map-shadow)"/>
-          <path d="M55 159 C210 116 327 128 454 125 S733 137 911 190 M67 211 C242 191 389 198 534 205 S780 220 908 244 M150 278 C290 249 390 267 512 257 S742 267 831 284" fill="none" stroke="#4d7c72" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 8"/>
-          <g fill="#f2a57c" stroke="#15332e" stroke-width="5">
+          <path d="M34 154 L49 137 67 132 76 111 97 114 111 91 136 98 158 76 183 88 205 72 231 87 253 76 276 89 307 70 337 80 365 61 389 77 418 67 446 87 475 79 498 94 526 84 549 98 571 91 595 104 620 96 646 115 671 107 699 121 724 114 752 133 776 126 803 147 831 143 851 160 876 155 901 173 927 182 944 201 928 218 912 215 895 235 881 229 868 253 851 261 837 281 819 288 808 316 791 323 773 311 761 292 743 286 727 300 704 296 688 311 664 306 648 322 630 311 612 321 591 309 571 319 548 304 524 310 505 300 482 313 458 303 435 317 412 309 390 328 368 318 349 338 326 322 305 335 284 318 264 327 246 311 225 320 206 302 188 311 174 294 157 305 142 286 124 291 114 269 94 269 81 249 60 251 48 233 31 229 25 207 40 191 28 173 Z" fill="url(#rg-map-land)" stroke="#f6f2ea" stroke-width="2.5" filter="url(#rg-map-shadow)"/>
+          <path d="M55 159 C210 116 327 128 454 125 S733 137 911 190 M67 211 C242 191 389 198 534 205 S780 220 908 244 M150 278 C290 249 390 267 512 257 S742 267 831 284" fill="none" stroke="#8d806c" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 8"/>
+          <g fill="#a63d2a" stroke="#f6f2ea" stroke-width="5">
             <circle cx="62.6" cy="228.8" r="8"/><circle cx="105.3" cy="273" r="8"/><circle cx="172.6" cy="272.5" r="8"/><circle cx="393.8" cy="331" r="8"/><circle cx="514.3" cy="297" r="8"/><circle cx="812.8" cy="302.3" r="8"/>
           </g>
-          <path d="M62.6 228.8 L105.3 273 L172.6 272.5 L393.8 331 L514.3 297 L812.8 302.3" fill="none" stroke="#f2a57c" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
+          <path d="M62.6 228.8 L105.3 273 L172.6 272.5 L393.8 331 L514.3 297 L812.8 302.3" fill="none" stroke="#a63d2a" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
         </svg>
       </div>
       <div class="journey-map-caption">
-        <div class="journey-current-place">
+        <div aria-atomic="true" aria-live="polite" class="journey-current-place" id="atlas-place">
           <span id="atlas-place-region">ВОСТОЧНАЯ СИБИРЬ</span>
           <h2 id="atlas-place-title">Байкал</h2>
           <p id="atlas-place-copy">Озеро между горными хребтами</p>
@@ -1538,21 +128,22 @@ border-top: 1px solid rgba(255,255,255,.1);
     </div>
 
     <div class="journey-destinations" role="group" aria-label="Популярные направления">
-      <button class="journey-destination" type="button" data-place="saint-petersburg" aria-pressed="false"><span>01</span> Санкт-Петербург</button>
-      <button class="journey-destination" type="button" data-place="moscow" aria-pressed="false"><span>02</span> Москва</button>
-      <button class="journey-destination" type="button" data-place="kazan" aria-pressed="false"><span>03</span> Казань</button>
-      <button class="journey-destination" type="button" data-place="altai" aria-pressed="false"><span>04</span> Алтай</button>
-      <button class="journey-destination is-active" type="button" data-place="baikal" aria-pressed="true"><span>05</span> Байкал</button>
-      <button class="journey-destination" type="button" data-place="kamchatka" aria-pressed="false"><span>06</span> Камчатка</button>
+      <button aria-controls="atlas-place" class="journey-destination" type="button" data-place="saint-petersburg" aria-pressed="false"><span>01</span> Санкт-Петербург</button>
+      <button aria-controls="atlas-place" class="journey-destination" type="button" data-place="moscow" aria-pressed="false"><span>02</span> Москва</button>
+      <button aria-controls="atlas-place" class="journey-destination" type="button" data-place="kazan" aria-pressed="false"><span>03</span> Казань</button>
+      <button aria-controls="atlas-place" class="journey-destination" type="button" data-place="altai" aria-pressed="false"><span>04</span> Алтай</button>
+      <button aria-controls="atlas-place" class="journey-destination is-active" type="button" data-place="baikal" aria-pressed="true"><span>05</span> Байкал</button>
+      <button aria-controls="atlas-place" class="journey-destination" type="button" data-place="kamchatka" aria-pressed="false"><span>06</span> Камчатка</button>
     </div>
-    <div class="journey-footerline"><span>РУС ГИД <i>—</i> ОТКРЫВАЙ СВОЮ РОССИЮ</span><a href="routes.html">Смотреть готовые маршруты <b aria-hidden="true">↗</b></a></div>
+    <div class="journey-footerline"><a href="map.html">Открыть карту 2ГИС <b aria-hidden="true">↗</b></a><a href="routes.html">Смотреть готовые маршруты <b aria-hidden="true">↗</b></a></div>
+    </details>
   </div>
   <svg class="journey-map-source" id="russia-vector-source" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" aria-hidden="true">
     <path d="M34 154 L49 137 67 132 76 111 97 114 111 91 136 98 158 76 183 88 205 72 231 87 253 76 276 89 307 70 337 80 365 61 389 77 418 67 446 87 475 79 498 94 526 84 549 98 571 91 595 104 620 96 646 115 671 107 699 121 724 114 752 133 776 126 803 147 831 143 851 160 876 155 901 173 927 182 944 201 928 218 912 215 895 235 881 229 868 253 851 261 837 281 819 288 808 316 791 323 773 311 761 292 743 286 727 300 704 296 688 311 664 306 648 322 630 311 612 321 591 309 571 319 548 304 524 310 505 300 482 313 458 303 435 317 412 309 390 328 368 318 349 338 326 322 305 335 284 318 264 327 246 311 225 320 206 302 188 311 174 294 157 305 142 286 124 291 114 269 94 269 81 249 60 251 48 233 31 229 25 207 40 191 28 173 Z"/>
   </svg>
 </section>
 
-<section class="rg-story" id="rg-scroll-story" aria-label="Три маршрута по России">
+<section class="rg-story is-static" id="rg-scroll-story" aria-label="Три маршрута по России">
   <div class="rg-story-stage" id="rg-story-stage">
     <div class="rg-story-topline" aria-hidden="true">
       <span class="rg-story-signature">РУС ГИД <i>/</i> ПОЛЕВОЙ ЖУРНАЛ</span>
@@ -1563,11 +154,11 @@ border-top: 1px solid rgba(255,255,255,.1);
       <article class="rg-story-scene is-active" data-story-scene="0" aria-hidden="false">
         <div class="rg-story-number" aria-hidden="true">01</div>
         <figure class="rg-story-image rg-story-image-main">
-          <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&amp;fit=crop&amp;w=1500&amp;q=88" alt="Природный пейзаж у воды" loading="eager" />
+          <img src="https://images.pexels.com/photos/33797088/pexels-photo-33797088.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1500" alt="Берег Байкала и заснеженные горы" loading="lazy" decoding="async" />
           <figcaption>01 / ВОДА И БЕРЕГ</figcaption>
         </figure>
         <figure class="rg-story-image rg-story-image-detail">
-          <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&amp;fit=crop&amp;w=900&amp;q=86" alt="Лесной пейзаж" loading="eager" />
+          <img src="https://images.pexels.com/photos/33797063/pexels-photo-33797063.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Сосны на берегу Байкала" loading="lazy" decoding="async" />
         </figure>
         <div class="rg-story-copy">
           <p class="rg-story-overline">СИБИРЬ <span>·</span> 01 ИЗ 03</p>
@@ -1578,14 +169,14 @@ border-top: 1px solid rgba(255,255,255,.1);
         <span class="rg-story-caption" aria-hidden="true">Восточная Сибирь</span>
       </article>
 
-      <article class="rg-story-scene" data-story-scene="1" aria-hidden="true">
+      <article class="rg-story-scene" data-story-scene="1" aria-hidden="false">
         <div class="rg-story-number" aria-hidden="true">02</div>
         <figure class="rg-story-image rg-story-image-main">
-          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&amp;fit=crop&amp;w=1500&amp;q=88" alt="Высокие горные вершины" loading="eager" />
+          <img src="https://images.pexels.com/photos/4318217/pexels-photo-4318217.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1500" alt="Замёрзшее озеро среди гор на Алтае" loading="lazy" decoding="async" />
           <figcaption>02 / ДОРОГА В ГОРЫ</figcaption>
         </figure>
         <figure class="rg-story-image rg-story-image-detail">
-          <img src="https://images.unsplash.com/photo-1486911278844-a81c5267e227?auto=format&amp;fit=crop&amp;w=900&amp;q=86" alt="Горный склон и долина" loading="eager" />
+          <img src="https://images.pexels.com/photos/4318183/pexels-photo-4318183.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Заснеженные горы и озеро на Алтае" loading="lazy" decoding="async" />
         </figure>
         <div class="rg-story-copy">
           <p class="rg-story-overline">АЛТАЙ <span>·</span> 02 ИЗ 03</p>
@@ -1596,14 +187,14 @@ border-top: 1px solid rgba(255,255,255,.1);
         <span class="rg-story-caption" aria-hidden="true">Горный Алтай</span>
       </article>
 
-      <article class="rg-story-scene" data-story-scene="2" aria-hidden="true">
+      <article class="rg-story-scene" data-story-scene="2" aria-hidden="false">
         <div class="rg-story-number" aria-hidden="true">03</div>
         <figure class="rg-story-image rg-story-image-main">
-          <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&amp;fit=crop&amp;w=1500&amp;q=88" alt="Горный пейзаж в сумерках" loading="eager" />
+          <img src="https://images.pexels.com/photos/11112258/pexels-photo-11112258.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1500" alt="Камчатские горы на закате" loading="lazy" decoding="async" />
           <figcaption>03 / КРАЙ МАРШРУТА</figcaption>
         </figure>
         <figure class="rg-story-image rg-story-image-detail">
-          <img src="https://images.unsplash.com/photo-1529963183134-61a90db47eaf?auto=format&amp;fit=crop&amp;w=900&amp;q=86" alt="Северный природный пейзаж" loading="eager" />
+          <img src="https://images.pexels.com/photos/8993287/pexels-photo-8993287.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Вулкан отражается в озере на Камчатке" loading="lazy" decoding="async" />
         </figure>
         <div class="rg-story-copy">
           <p class="rg-story-overline">КАМЧАТКА <span>·</span> 03 ИЗ 03</p>
@@ -1617,12 +208,38 @@ border-top: 1px solid rgba(255,255,255,.1);
 
     <div class="rg-story-bottomline">
       <div class="rg-story-progress" role="group" aria-label="Выбор главы">
-        <button class="rg-story-step is-active" type="button" data-story-go="0" aria-label="Показать главу 1: Байкал" aria-current="step"><span>01</span><i></i></button>
-        <button class="rg-story-step" type="button" data-story-go="1" aria-label="Показать главу 2: Алтай"><span>02</span><i></i></button>
-        <button class="rg-story-step" type="button" data-story-go="2" aria-label="Показать главу 3: Камчатка"><span>03</span><i></i></button>
+        <button class="rg-story-step is-active" type="button" data-story-go="0" aria-controls="rg-story-scenes" aria-label="Показать главу 1: Байкал" aria-current="step"><span>01</span><i></i></button>
+        <button class="rg-story-step" type="button" data-story-go="1" aria-controls="rg-story-scenes" aria-label="Показать главу 2: Алтай"><span>02</span><i></i></button>
+        <button class="rg-story-step" type="button" data-story-go="2" aria-controls="rg-story-scenes" aria-label="Показать главу 3: Камчатка"><span>03</span><i></i></button>
       </div>
       <span class="rg-story-footer-note" id="rg-story-status" aria-live="polite">01 / 03&nbsp;&nbsp; БАЙКАЛ</span>
     </div>
+  </div>
+</section>
+<section class="rg-reel" id="rg-reel" aria-labelledby="rg-reel-title">
+  <div class="rg-reel-frame">
+    <div class="rg-reel-heading">
+      <div><p class="rg-reel-kicker">РУС ГИД / ФОТОИСТОРИЯ <span>01 — 03</span></p>
+        <h2 id="rg-reel-title">В пути<br><em>к новым историям.</em></h2></div>
+      <p>Три взгляда на Россию — от городских каналов до горных дорог и северных озёр.</p>
+    </div>
+    <div class="rg-reel-window" tabindex="0" role="region" aria-label="Фотографии направлений: Санкт-Петербург, Алтай, Карелия" aria-describedby="rg-reel-hint">
+      <div class="rg-reel-track">
+        <figure class="rg-reel-item">
+          <div class="rg-reel-image"><img src="https://images.pexels.com/photos/14749519/pexels-photo-14749519.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000" srcset="https://images.pexels.com/photos/14749519/pexels-photo-14749519.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600 600w, https://images.pexels.com/photos/14749519/pexels-photo-14749519.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000 1000w, https://images.pexels.com/photos/14749519/pexels-photo-14749519.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400 1400w" sizes="(max-width: 900px) 82vw, 46vw" alt="Эрмитажный мост над Зимней канавкой в Санкт-Петербурге вечером" width="6000" height="4000" loading="lazy" decoding="async"/></div>
+          <figcaption><span>01 / ГОРОД</span><strong>Санкт-Петербург</strong><small>Зимняя канавка</small></figcaption>
+        </figure>
+        <figure class="rg-reel-item">
+          <div class="rg-reel-image"><img src="https://images.pexels.com/photos/33805577/pexels-photo-33805577.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000" srcset="https://images.pexels.com/photos/33805577/pexels-photo-33805577.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600 600w, https://images.pexels.com/photos/33805577/pexels-photo-33805577.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000 1000w, https://images.pexels.com/photos/33805577/pexels-photo-33805577.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400 1400w" sizes="(max-width: 900px) 82vw, 46vw" alt="Извилистая дорога в горах Республики Алтай" width="6048" height="6048" loading="lazy" decoding="async"/></div>
+          <figcaption><span>02 / ДОРОГА</span><strong>Республика Алтай</strong><small>Путь среди гор</small></figcaption>
+        </figure>
+        <figure class="rg-reel-item">
+          <div class="rg-reel-image"><img src="https://images.pexels.com/photos/5563087/pexels-photo-5563087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000" srcset="https://images.pexels.com/photos/5563087/pexels-photo-5563087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600 600w, https://images.pexels.com/photos/5563087/pexels-photo-5563087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000 1000w, https://images.pexels.com/photos/5563087/pexels-photo-5563087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400 1400w" sizes="(max-width: 900px) 82vw, 46vw" alt="Лесное озеро в тумане осенью, Карелия" width="5464" height="3640" loading="lazy" decoding="async"/></div>
+          <figcaption><span>03 / ПРИРОДА</span><strong>Карелия</strong><small>Озеро в лесу</small></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="rg-reel-footer"><p class="rg-reel-hint" id="rg-reel-hint">Листай кадры в сторону <span aria-hidden="true">→</span></p><div class="rg-reel-progress" aria-hidden="true"><i></i></div><a href="assets/photos/README.md">Об авторах фотографий ↗</a></div>
   </div>
 </section>
 <section class="rg-photo-fan" id="rg-photo-fan" aria-labelledby="rg-fan-title">
@@ -1689,17 +306,17 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 <a class="text-link" href="#cities">Смотреть все города →</a>
 </div>
-<div aria-label="Фильтр направлений" class="chips">
-<button class="chip active" data-filter="all" type="button">Все направления</button>
-<button class="chip" data-filter="history" type="button">История</button>
-<button class="chip" data-filter="sea" type="button">Море</button>
-<button class="chip" data-filter="nature" type="button">Природа</button>
-<button class="chip" data-filter="food" type="button">Гастро</button>
-<button class="chip" data-filter="north" type="button">Север</button>
+<div aria-label="Фильтр направлений" class="chips" role="group">
+<button aria-pressed="true" class="chip active" data-filter="all" type="button">Все направления</button>
+<button aria-pressed="false" class="chip" data-filter="history" type="button">История</button>
+<button aria-pressed="false" class="chip" data-filter="sea" type="button">Море</button>
+<button aria-pressed="false" class="chip" data-filter="nature" type="button">Природа</button>
+<button aria-pressed="false" class="chip" data-filter="food" type="button">Гастро</button>
+<button aria-pressed="false" class="chip" data-filter="north" type="button">Север</button>
 </div>
 <div class="city-grid" id="city-grid">
 <article class="city-card large" data-category="history">
-<img alt="Вид на Москву" src="https://images.unsplash.com/photo-1556610961-2fecc5927173?auto=format&amp;fit=crop&amp;w=1200&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Московский Кремль и город на закате" src="https://images.pexels.com/photos/8612083/pexels-photo-8612083.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400"/>
 <button aria-label="Добавить Москву в избранное" class="save-button" data-place="Москва" type="button">♡</button>
 <div class="city-content">
 <div class="city-meta"><span>Столица впечатлений</span><span>4,9 ★</span></div>
@@ -1707,7 +324,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </article>
 <article class="city-card" data-category="history">
-<img alt="Архитектура Санкт-Петербурга" src="https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Набережная Невы в Санкт-Петербурге" src="https://images.pexels.com/photos/8856725/pexels-photo-8856725.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <button aria-label="Добавить Санкт-Петербург в избранное" class="save-button" data-place="Санкт-Петербург" type="button">♡</button>
 <div class="city-content">
 <div class="city-meta"><span>Белые ночи</span><span>4,9 ★</span></div>
@@ -1715,7 +332,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </article>
 <article class="city-card" data-category="food">
-<img alt="Казанский кремль" src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Мечеть Кул-Шариф в Казанском кремле" src="https://images.pexels.com/photos/8616937/pexels-photo-8616937.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <button aria-label="Добавить Казань в избранное" class="save-button" data-place="Казань" type="button">♡</button>
 <div class="city-content">
 <div class="city-meta"><span>Восток встречает Запад</span><span>4,8 ★</span></div>
@@ -1723,7 +340,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </article>
 <article class="city-card" data-category="sea">
-<img alt="Морской пейзаж" src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Вид на пляж и море в Сочи" src="https://images.pexels.com/photos/29022042/pexels-photo-29022042.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <button aria-label="Добавить Сочи в избранное" class="save-button" data-place="Сочи" type="button">♡</button>
 <div class="city-content">
 <div class="city-meta"><span>Море и горы</span><span>4,7 ★</span></div>
@@ -1731,7 +348,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </article>
 <article class="city-card" data-category="nature">
-<img alt="Горный пейзаж Алтая" src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Горное озеро в Республике Алтай" src="https://images.pexels.com/photos/8645576/pexels-photo-8645576.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <button aria-label="Добавить Алтай в избранное" class="save-button" data-place="Алтай" type="button">♡</button>
 <div class="city-content">
 <div class="city-meta"><span>Дорога к горам</span><span>4,9 ★</span></div>
@@ -1739,7 +356,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </article>
 <article class="city-card" data-category="north">
-<img alt="Северный пейзаж" src="https://images.unsplash.com/photo-1529963183134-61a90db47eaf?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Пейзаж у озера в Мурманске" src="https://images.pexels.com/photos/13629509/pexels-photo-13629509.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <button aria-label="Добавить Мурманск в избранное" class="save-button" data-place="Мурманск" type="button">♡</button>
 <div class="city-content">
 <div class="city-meta"><span>За северным сиянием</span><span>4,8 ★</span></div>
@@ -1747,6 +364,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </article>
 </div>
+<p class="photo-credits"><a href="assets/photos/README.md">Источники фотографий подборки ↗</a></p>
 </div>
 </section>
 <section class="section section-soft" id="ideas">
@@ -1754,33 +372,33 @@ border-top: 1px solid rgba(255,255,255,.1);
 <div class="section-head">
 <div>
 <p class="section-kicker">Выбор для тебя</p>
-<h2>Как хочется путешествовать?</h2>
+<h2>Как хочется<br>путеше&shy;ствовать?</h2>
 </div>
 <p class="section-description">Не знаешь, с чего начать? Выбери настроение — мы подскажем направление.</p>
 </div>
 <div class="mood-grid">
 <a class="mood-card" href="#routes">
-<div class="mood-icon">☀️ </div>
+<div class="mood-icon" aria-hidden="true">01 /</div>
 <h3>На выходные</h3>
 <p>Коротко, ярко, без спешки</p>
 </a>
 <a class="mood-card" href="#routes">
-<div class="mood-icon">♥</div>
+<div class="mood-icon" aria-hidden="true">02 /</div>
 <h3>Вдвоём</h3>
 <p>Для особенных дней</p>
 </a>
 <a class="mood-card" href="#routes">
-<div class="mood-icon">🧭 </div>
+<div class="mood-icon" aria-hidden="true">03 /</div>
 <h3>Приключение</h3>
 <p>Горы, тропы, новые эмоции</p>
 </a>
 <a class="mood-card" href="#routes">
-<div class="mood-icon">👨‍👩‍👧 </div>
+<div class="mood-icon" aria-hidden="true">04 /</div>
 <h3>С детьми</h3>
 <p>Легко и интересно всем</p>
 </a>
 <a class="mood-card" href="#routes">
-<div class="mood-icon">🍲 </div>
+<div class="mood-icon" aria-hidden="true">05 /</div>
 <h3>Вкус России</h3>
 <p>Гастрономические открытия</p>
 </a>
@@ -1799,7 +417,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 <div class="route-grid">
 <article class="route-card">
 <div class="route-image">
-<img alt="Пейзаж Карелии" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Лес отражается в озере в Карелии" src="https://images.pexels.com/photos/9628297/pexels-photo-9628297.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1100"/>
 <span class="route-day">3 дня</span>
 </div>
 <div class="route-body">
@@ -1811,7 +429,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </article>
 <article class="route-card">
 <div class="route-image">
-<img alt="Городской пейзаж" src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Богоявленский собор в Казани" src="https://images.pexels.com/photos/11542315/pexels-photo-11542315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <span class="route-day">2 дня</span>
 </div>
 <div class="route-body">
@@ -1823,7 +441,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </article>
 <article class="route-card">
 <div class="route-image">
-<img alt="Горный пейзаж Кавказа" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&amp;fit=crop&amp;w=900&amp;q=84"/>
+<img loading="lazy" decoding="async" alt="Эльбрус и предгорья" src="https://images.pexels.com/photos/14280758/pexels-photo-14280758.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000"/>
 <span class="route-day">5 дней</span>
 </div>
 <div class="route-body">
@@ -1851,7 +469,7 @@ border-top: 1px solid rgba(255,255,255,.1);
 </ul>
 <button class="guide-button" id="open-chat-from-section" type="button">Спросить Рус Гид ✦</button>
 </div>
-<div aria-label="Собор Василия Блаженного в Москве" class="guide-photo" role="img"></div>
+<div aria-label="Красная площадь в Москве вечером" class="guide-photo" role="img"></div>
 </div>
 </div>
 </section>
@@ -1870,23 +488,23 @@ border-top: 1px solid rgba(255,255,255,.1);
 </div>
 </section>
 </main>
-<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer>
+<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer>
 <button aria-label="Открыть чат с Рус Гид" class="chat-launcher" id="chat-launcher" type="button">
 <span>✦</span><span>Спросить Рус Гид</span>
 </button>
-<aside aria-hidden="true" aria-label="Чат с Рус Гид" class="chat-window" id="chat-window">
+<aside aria-hidden="true" aria-labelledby="chat-dialog-title" aria-modal="true" class="chat-window" id="chat-window" inert="" role="dialog">
 <div class="chat-header">
 <div class="chat-title">
-<div class="chat-avatar">✦</div>
-<div><strong>Рус Гид</strong><span>Онлайн · планирую путешествия</span></div>
+<div aria-hidden="true" class="chat-avatar">✦</div>
+<div><strong id="chat-dialog-title">Рус Гид</strong><span>Онлайн · планирую путешествия</span></div>
 </div>
 <button aria-label="Закрыть чат" class="chat-close" id="chat-close" type="button">×</button>
 </div>
-<div aria-live="polite" class="chat-messages" id="chat-messages">
+<div aria-live="polite" class="chat-messages" id="chat-messages" role="log">
 <div class="message bot">Привет! Я Рус Гид. Помогу подобрать город, маршрут или идею для поездки. Куда хочется отправиться?</div>
 </div>
 <form class="chat-form" id="chat-form">
-<input autocomplete="off" id="chat-input" placeholder="Например: куда поехать на 3 дня?" required="" type="text"/>
+<input aria-label="Сообщение для Рус Гида" autocomplete="off" enterkeyhint="send" id="chat-input" placeholder="Например: куда поехать на 3 дня?" required="" type="text"/>
 <button aria-label="Отправить сообщение" type="submit">➤</button>
 </form>
 </aside>
@@ -1925,15 +543,107 @@ try {
       window.setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    function openChat() {
-      chatWindow.classList.add("open");
-      chatWindow.setAttribute("aria-hidden", "false");
-      chatInput.focus();
+    let lastFocusedBeforeChat = null;
+    let inertedBackground = [];
+
+    function chatBackgroundElements() {
+      return [...document.body.children].filter((element) => {
+        return element !== chatWindow &&
+          !["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(element.tagName);
+      });
+    }
+
+    function chatFocusableElements() {
+      return [...chatWindow.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter((element) => {
+        if (element.hidden || element.closest('[hidden]')) return false;
+        const style = getComputedStyle(element);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+      });
+    }
+
+    function handleChatKeydown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeChat();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = chatFocusableElements();
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      // If focus somehow landed outside the open chat, bring it back inside.
+      if (!chatWindow.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function openChat(focusField = true) {
+      if (!chatWindow.classList.contains("open")) {
+        lastFocusedBeforeChat =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : chatLauncher;
+
+        chatWindow.classList.add("open");
+        chatWindow.removeAttribute("inert");
+        chatWindow.setAttribute("aria-hidden", "false");
+
+        inertedBackground = chatBackgroundElements().filter(
+          (element) => !element.hasAttribute("inert")
+        );
+        inertedBackground.forEach((element) => {
+          element.setAttribute("inert", "");
+        });
+
+        document.addEventListener("keydown", handleChatKeydown);
+      }
+
+      // When the trip form auto-sends a prompt, keep focus on the send button
+      // so the user can still cancel before the request goes out.
+      if (focusField) chatInput.focus();
     }
 
     function closeChat() {
+      if (!chatWindow.classList.contains("open")) return;
+
       chatWindow.classList.remove("open");
+      chatWindow.setAttribute("inert", "");
       chatWindow.setAttribute("aria-hidden", "true");
+
+      inertedBackground.forEach((element) => {
+        element.removeAttribute("inert");
+      });
+      inertedBackground = [];
+
+      document.removeEventListener("keydown", handleChatKeydown);
+
+      const returnTarget =
+        lastFocusedBeforeChat && document.contains(lastFocusedBeforeChat)
+          ? lastFocusedBeforeChat
+          : chatLauncher;
+
+      lastFocusedBeforeChat = null;
+
+      if (returnTarget && typeof returnTarget.focus === "function") {
+        returnTarget.focus();
+      }
     }
 
     function appendMessage(text, type) {
@@ -1974,14 +684,18 @@ document.querySelectorAll(".save-button").forEach((button) => {
     }
     
 
-    chatLauncher.addEventListener("click", openChat);
+    chatLauncher.addEventListener("click", () => openChat());
     chatClose.addEventListener("click", closeChat);
-    document.getElementById("open-chat-from-section").addEventListener("click", openChat);
+    document.getElementById("open-chat-from-section").addEventListener("click", () => openChat());
 
     document.querySelectorAll(".chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        document.querySelectorAll(".chip").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".chip").forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-pressed", "false");
+        });
         chip.classList.add("active");
+        chip.setAttribute("aria-pressed", "true");
 
         const filter = chip.dataset.filter;
         document.querySelectorAll(".city-card").forEach((card) => {
@@ -2161,7 +875,7 @@ showFavoritesButton.addEventListener("click", () => {
       event.preventDefault();
       const destination = document.getElementById("destination").value.trim();
       const format = document.getElementById("travel-format").value;
-      openChat();
+      openChat(false);
       chatInput.value = destination
         ? `Хочу поехать в ${destination}. Формат: ${format}. Составь идею поездки.`
         : `Помоги выбрать направление по России. Формат: ${format}.`;

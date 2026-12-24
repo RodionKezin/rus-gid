@@ -132,9 +132,8 @@
   cards.forEach((card, index) => {
     card.addEventListener('click', () => selectCard(index));
     card.addEventListener('focus', () => selectCard(index));
-    card.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') selectCard(index);
-    });
+    // Выбор только по нажатию или фокусу: прокрутка под неподвижным
+    // курсором не должна неожиданно менять подпись на другое место.
   });
 
   if (toggle) {
@@ -159,15 +158,22 @@
     });
   } else {
     // CSS fan remains usable when CDN scripts are blocked or motion is reduced.
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        section.classList.add('is-open');
-        opened = true;
-        setToggleLabel();
-        observer.disconnect();
-      }
-    }, { threshold: 0.18 });
-    observer.observe(section);
+    const openStaticFan = () => {
+      section.classList.add('is-open');
+      opened = true;
+      setToggleLabel();
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          openStaticFan();
+          observer.disconnect();
+        }
+      }, { threshold: 0.18 });
+      observer.observe(section);
+    } else {
+      openStaticFan();
+    }
   }
 
   window.addEventListener('resize', () => {

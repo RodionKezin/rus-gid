@@ -43,9 +43,9 @@
     Object.entries(markers).forEach(([markerKey, marker]) => {
       const active = markerKey === key;
       marker.scale.setScalar(active ? 1.35 : 1);
-      marker.material.color.set(active ? '#f2a57c' : '#6f9f8a');
+      marker.material.color.set(active ? '#a63d2a' : '#827967');
       if (markerRings[markerKey]) {
-        markerRings[markerKey].material.color.set(active ? '#f2a57c' : '#b6d0bf');
+        markerRings[markerKey].material.color.set(active ? '#a63d2a' : '#b8aa91');
         markerRings[markerKey].material.opacity = active ? .95 : .5;
       }
     });
@@ -77,7 +77,7 @@
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
     keyLight.position.set(-4, 10, 6);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xb8d7ff, 0.65);
+    const fillLight = new THREE.DirectionalLight(0xffe8d2, 0.65);
     fillLight.position.set(7, 5, -5);
     scene.add(fillLight);
 
@@ -99,8 +99,8 @@
     geometry.computeVertexNormals();
     geometry.translate(-500, -215, 0);
     geometry.scale(0.012, 0.012, 0.012);
-    const side = new THREE.MeshStandardMaterial({ color: '#244d4a', roughness: 0.72, metalness: 0.03 });
-    const top = new THREE.MeshStandardMaterial({ color: '#a8c5b4', roughness: 0.8, metalness: 0.01 });
+    const side = new THREE.MeshStandardMaterial({ color: '#827967', roughness: 0.72, metalness: 0.03 });
+    const top = new THREE.MeshStandardMaterial({ color: '#c9bfac', roughness: 0.8, metalness: 0.01 });
     const land = new THREE.Mesh(geometry, [side, top]);
     land.rotation.x = -Math.PI / 2;
     land.position.y = 0;
@@ -120,7 +120,7 @@
       const points = coords.map(([x,z]) => new THREE.Vector3(x, .17 + index * .001, z));
       const curve = new THREE.CatmullRomCurve3(points);
       const lineGeometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(70));
-      const line = new THREE.Line(lineGeometry, new THREE.LineBasicMaterial({ color: '#718e91', transparent: true, opacity: .55 }));
+      const line = new THREE.Line(lineGeometry, new THREE.LineBasicMaterial({ color: '#827967', transparent: true, opacity: .55 }));
       mapGroup.add(line);
     });
 
@@ -131,12 +131,12 @@
       return new THREE.Vector3((p.x - 500) * .012, .19, -(p.y - 215) * .012);
     });
     const routeGeometry = new THREE.BufferGeometry().setFromPoints(routePoints);
-    const route = new THREE.Line(routeGeometry, new THREE.LineBasicMaterial({ color: '#f06b46', transparent: true, opacity: .9 }));
+    const route = new THREE.Line(routeGeometry, new THREE.LineBasicMaterial({ color: '#a63d2a', transparent: true, opacity: .9 }));
     mapGroup.add(route);
 
     const markerGeometry = new THREE.SphereGeometry(.082, 20, 16);
     Object.entries(places).forEach(([key, p]) => {
-      const material = new THREE.MeshStandardMaterial({ color: key === activeKey ? '#f2a57c' : '#6f9f8a', roughness: .38, metalness: .04, emissive: key === activeKey ? '#743b2a' : '#102e27', emissiveIntensity: .35 });
+      const material = new THREE.MeshStandardMaterial({ color: key === activeKey ? '#a63d2a' : '#827967', roughness: .38, metalness: .04, emissive: key === activeKey ? '#5c241b' : '#342f27', emissiveIntensity: .35 });
       const marker = new THREE.Mesh(markerGeometry, material);
       marker.position.set((p.x - 500) * .012, .23, -(p.y - 215) * .012);
       marker.userData.placeKey = key;
@@ -146,7 +146,7 @@
 
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(.125, .012, 7, 28),
-        new THREE.MeshBasicMaterial({ color: key === activeKey ? '#f2a57c' : '#b6d0bf', transparent: true, opacity: key === activeKey ? .95 : .5 })
+        new THREE.MeshBasicMaterial({ color: key === activeKey ? '#a63d2a' : '#b8aa91', transparent: true, opacity: key === activeKey ? .95 : .5 })
       );
       ring.rotation.x = Math.PI / 2;
       ring.position.set(marker.position.x, .205, marker.position.z);
@@ -192,8 +192,12 @@
     stage.classList.add('is-live');
   }
 
-  const useStaticMap = window.matchMedia('(max-width: 720px)').matches;
-  if (!useStaticMap) {
+  // Загружаем WebGL только когда пользователь раскрывает схему.
+  const experiment = document.getElementById('journey-experiment');
+  let sceneStarted = false;
+  async function startScene() {
+    if (sceneStarted || window.matchMedia('(max-width: 720px)').matches) return;
+    sceneStarted = true;
     try {
       if (!('WebGLRenderingContext' in window)) throw new Error('WebGL is unavailable');
       await initScene();
@@ -204,7 +208,12 @@
       if (renderer) renderer.dispose();
     }
   }
-
-  // The destination selector remains functional even when WebGL or the CDN is unavailable.
+  if (experiment) {
+    experiment.addEventListener('toggle', () => { if (experiment.open) startScene(); });
+    if (experiment.open) startScene();
+  } else {
+    startScene();
+  }
+  // Кнопки работают также при недоступности WebGL или внешнего CDN.
   selectPlace(activeKey, false);
 })();

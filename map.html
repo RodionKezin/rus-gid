@@ -5,229 +5,125 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Карта и маршруты — Рус Гид</title>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');</script>
+<link href="shared.css" rel="stylesheet"/>
 <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f6f8fc;
-      color: #17213f;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    button { font: inherit; cursor: pointer; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding: 18px 24px;
-      background: white;
-      border-bottom: 1px solid #e8ecf4;
-    }
-
-    .brand { font-size: 23px; font-weight: 800; }
-    .brand span { color: #2367ff; }
-
-    nav { display: flex; flex-wrap: wrap; gap: 16px; }
-
-    nav a { font-size: 14px; }
-
-    nav a[aria-current="page"] { color: #2367ff; }
-
-    main { padding: 24px; }
-
-    h1 { margin: 0 0 10px; font-size: 30px; }
-
-    .intro {
-      color: #68738f;
-      line-height: 1.6;
-      margin: 0 0 24px;
-    }
-
+    main#main-content { width: min(1400px, calc(100% - 40px)); margin: 0 auto; padding: clamp(28px, 4vw, 48px) 0 0; }
+    h1 { max-width: 860px; }
+    .intro { max-width: 700px; margin: 14px 0 26px; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
     .layout {
-      display: grid;
-      grid-template-columns: minmax(340px, 390px) minmax(0, 1fr);
-      overflow: hidden;
-      border: 1px solid #e8ecf4;
-      border-radius: 22px;
-      background: white;
+      display: grid; grid-template-columns: minmax(320px, 370px) minmax(0, 1fr);
+      position: relative; border: 1px solid var(--ink); background: var(--card);
     }
-
-    aside { padding: 22px; min-width:0; max-height: 760px; overflow-y:auto; }
-
-    aside h2 { margin: 0 0 18px; font-size: 20px; }
-
-    .point {
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 1px solid #e8ecf4;
-      border-radius: 13px;
-      background: #f6f8fc;
+    .map-panel-toggle { display: none; }
+    .map-panel-toggle[hidden] { display: none !important; }
+    aside { min-width: 0; max-height: 760px; overflow-y: auto; padding: 22px 22px 28px; border-right: 1px solid var(--line); }
+    aside h2 { margin: 0 0 16px; font-size: 22px; }
+    .map-canvas { position: relative; min-width: 0; }
+    #map { min-width: 0; height: 760px; background: var(--paper-2); }
+    .map-notice { position: absolute; top: 16px; left: 16px; right: 16px; padding: 14px 16px; background: var(--card); color: var(--ink); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.5; pointer-events: none; }
+    .map-search { position: relative; margin: 0 0 16px; }
+    .map-search label { display: block; margin-bottom: 7px; color: var(--ink-2); font-size: 13px; }
+    .search-row { display: flex; }
+    .search-row input {
+      flex: 1; min-width: 0; height: 46px; padding: 0 12px;
+      border: 1px solid var(--line-strong); border-right: 0; border-radius: 0;
+      background: var(--paper); color: var(--ink); font-size: 14px; outline: none;
     }
-
-    .point strong { display: block; margin-bottom: 6px; }
-
-    .point span {
-      display: block;
-      color: #68738f;
-      font-size: 13px;
-      overflow-wrap: anywhere;
+    .search-row input:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .search-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .search-row button { width: auto; min-width: 86px; margin: 0; padding: 0 14px; }
+    .suggestions {
+      display: none; position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px);
+      max-height: 240px; overflow: auto; border: 1px solid var(--ink); background: var(--card);
     }
-
-    button {
-      width: 100%;
-      min-height: 44px;
-      margin-top: 10px;
-      padding: 10px 14px;
-      border: 0;
-      border-radius: 12px;
-      background: #2367ff;
-      color: white;
-      font-weight: 700;
+    .suggestions.visible { display: block; }
+    .suggestion { display: block; width: 100%; margin: 0; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--ink); text-align: left; font-size: 14px; }
+    .suggestion:hover, .suggestion.active, .suggestion[aria-selected="true"] { background: var(--paper-2); }
+    .category-list { display: flex; flex-wrap: wrap; margin: 0 0 18px; }
+    .category-chip {
+      width: auto; min-height: 36px; margin: 0; padding: 0 12px;
+      border: 1px solid var(--line-strong); border-left: 0; border-radius: 0;
+      background: transparent; color: var(--muted); font-size: 13px;
     }
-
-    button.secondary {
-      background: #edf2ff;
-      color: #2367ff;
+    .category-chip:first-child { border-left: 1px solid var(--line-strong); }
+    .category-chip:hover { color: var(--ink); }
+    .category-chip:hover, .category-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }
+    .search-heading { margin: 18px 0 8px; color: var(--accent); font: 700 11px/1.4 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .search-results { display: grid; margin: 12px 0 18px; border-top: 1px solid var(--line); }
+    .search-result { width: 100%; margin: 0; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); text-align: left; }
+    .search-result:hover { background: var(--paper-2); }
+    .search-result strong { display: block; margin-bottom: 3px; font-size: 14px; }
+    .search-result span { display: block; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.45; }
+    .place-details { display: none; margin: 16px 0 18px; overflow: hidden; border: 1px solid var(--ink); background: var(--paper); }
+    .place-details.visible { display: block; }
+    .place-cover { min-height: 150px; display: flex; align-items: end; padding: 16px 18px; background: var(--ink); color: var(--card); }
+    .place-cover small { display: block; margin-bottom: 6px; color: #d9a08d; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .place-cover strong { display: block; font: 700 21px/1.2 var(--serif); }
+    .place-cover strong:focus-visible { outline: 2px solid #d9a08d; outline-offset: 3px; }
+    .place-details-body { padding: 16px 18px; }
+    .place-details-body p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+    .place-details-meta { position: relative; margin-bottom: 10px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .place-details-meta:before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+    .place-photo-note { margin-bottom: 12px; padding: 10px 12px; border-left: 3px solid var(--line-strong); background: var(--paper-2); color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .place-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .place-actions button { min-height: 42px; padding: 8px; font-size: 12px; }
+    .place-close { float: right; width: auto; min-height: 30px; margin: 0 0 8px 8px; padding: 4px 10px; font-size: 12px; }
+    #map-controls > button, .place-actions button, .search-row button {
+      min-height: 44px; margin-top: 10px; padding: 10px 14px; width: 100%;
+      border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--card); font-size: 13px;
     }
-
-    .route-modes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 0 0 14px;
+    #map-controls > button:hover, .search-row button:hover { background: var(--accent); border-color: var(--accent); }
+    .search-row button { flex: 0 0 auto; width: auto; min-width: 80px; margin: 0; }
+    aside button.secondary, .place-actions button.secondary, .place-close {
+      background: transparent; border-color: var(--line-strong); color: var(--ink);
     }
-
-    .route-modes button {
-      margin: 0;
-      background: #edf2ff;
-      color: #52607a;
-    }
-
-    .route-modes button[aria-pressed="true"] {
-      background: #2367ff;
-      color: white;
-    }
-
-    .route-summary {
-      display: none;
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 13px;
-      background: #eef7f1;
-      color: #1d6840;
-      line-height: 1.5;
-    }
-
-    .route-summary.visible { display: block; }
-
-    .route-summary strong { display: block; margin-bottom: 4px; }
-
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
+    aside button.secondary:hover, .place-actions button.secondary:hover, .place-close:hover { background: var(--paper-2); border-color: var(--ink); }
+    #map-controls > button.secondary { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+    #map-controls > button.secondary:hover { background: var(--paper-2); border-color: var(--ink); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
     #locate-me { margin: 0 0 10px; }
     #locate-me.is-loading { opacity: .7; cursor: wait; }
-
-    #status {
-      margin: 20px 0 0;
-      font-size: 14px;
-      line-height: 1.6;
-      color: #52607a;
+    .point { margin: 0 0 10px; padding: 10px 12px; border-left: 3px solid var(--line-strong); background: var(--paper-2); }
+    .point strong { display: block; margin-bottom: 4px; color: var(--muted); font: 700 10px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+    .point span { display: block; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+    #route-heading { margin-top: 24px; }
+    .route-modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 14px; border: 1px solid var(--line-strong); }
+    .route-modes button { margin: 0; border: 0; background: transparent; color: var(--ink-2); font-size: 13px; }
+    .route-modes button + button { border-left: 1px solid var(--line-strong); }
+    .route-modes button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+    .route-summary { display: none; margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.5; }
+    .route-summary.visible { display: block; }
+    .route-summary strong { display: block; margin-bottom: 4px; }
+    #status { margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    /* Встроенная версия использует тот же инструмент и API, без повторной шапки. */
+    .is-embed .rg-site-header, .is-embed .rg-site-footer, .is-embed main > h1, .is-embed main > .intro { display: none; }
+    .is-embed main#main-content { width: 100%; padding: 0; }
+    .is-embed .layout { border: 0; }
+    .is-embed #map { height: 100vh; min-height: 0; }
+    .is-embed aside { max-height: 100vh; }
+    @media (max-width: 900px) {
+      .layout { display: flex; flex-direction: column; }
+      #map { order: 0; height: max(400px, calc(100svh - 160px)); }
+      aside { order: 1; max-height: none; overflow: visible; border-right: 0; border-bottom: 0; border-top: 1px solid var(--line); }
+      /* JS enables a compact bottom panel; without JS all controls remain visible. */
+      .layout.has-map-panel { display: block; }
+      .is-embed #map { height: 100vh; min-height: 0; }
+      .has-map-panel aside { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: 12px; max-height: 60%; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 18px; border: 1px solid var(--ink); background: var(--card); box-shadow: 0 12px 30px rgba(23,25,24,.18); }
+      .has-map-panel .map-panel-toggle { position: sticky; top: -12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; text-align: left; }
+      .has-map-panel aside h2:first-child { margin-top: 12px; }
     }
-
-    .note {
-      font-size: 12px;
-      line-height: 1.6;
-      color: #68738f;
+    @media (max-width: 700px) {
+      main#main-content { width: calc(100% - 28px); }
+      .search-row button { min-width: 72px; }
     }
-
-    #map {
-      min-width: 0;
-      height: 650px;
-      background: #e7edf4;
-    }
-
-    :focus-visible {
-      outline: 3px solid #7047eb;
-      outline-offset: 3px;
-    }
-
-
-    .map-search { position: relative; margin: 0 0 16px; }
-    aside h2 { letter-spacing:-.025em; }
-    .layout { box-shadow: 0 14px 40px rgba(23,33,63,.07); }
-    #map { height: 760px; }
-    .search-row input { background:#f8faff; transition:border-color .18s, box-shadow .18s; }
-    .search-row input:focus { outline:none; border-color:#3264ff; box-shadow:0 0 0 3px #3264ff20; }
-    .category-list { gap:8px; }
-    .category-chip { border:1px solid #e2e9fb; background:#f5f7ff; }
-    .search-result { padding:13px 14px; border-radius:13px; transition:transform .16s,border-color .16s,box-shadow .16s; }
-    .search-result:hover { border-color:#9bb5ff; box-shadow:0 6px 18px #17213f10; transform:translateY(-1px); }
-    .search-result strong { font-size:14px; }
-    .search-result span { font-size:12px; }
-    .search-heading { color:#52607a; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
-    .place-details { margin:14px 0 18px; border:1px solid #e6ebf5; border-radius:18px; box-shadow:0 12px 28px rgba(23,33,63,.08); }
-    .place-cover { min-height:178px; padding:20px; background:radial-gradient(circle at 85% 15%,#8fa9ff 0,transparent 32%),linear-gradient(135deg,#17213f,#284c9d 70%,#6848ea); position:relative; }
-    .place-cover:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(12,22,49,.48),transparent 72%); pointer-events:none; }
-    .place-cover > div { position:relative; z-index:1; }
-    .place-cover strong { font-size:22px; letter-spacing:-.02em; }
-    .place-details-body { padding:17px; }
-    .place-details-meta { padding-left:20px; position:relative; line-height:1.5; }
-    .place-details-meta:before { content:"⌖"; position:absolute; left:0; color:#3264ff; font-size:16px; }
-    .place-photo-note { background:#f7f9fd; border:1px dashed #ccd6e8; }
-    .place-actions { grid-template-columns:1fr 1fr; }
-    .place-actions button { min-height:42px; }
-    .place-close { border-radius:999px; min-height:30px; }
-    .place-details.visible ~ #route-heading { margin-top:20px; }
-    #route-heading { padding-top:18px; border-top:1px solid #edf0f5; }
-    .point { background:#f8faff; }
-    @media (max-width:700px) {
-      .layout { display:flex; flex-direction:column-reverse; overflow:visible; border-radius:18px; }
-      #map { height:54vh; min-height:360px; border-radius:0 0 18px 18px; }
-      aside { max-height:none; overflow:visible; padding:16px; }
-      .place-details.visible { position:fixed; z-index:50; left:10px; right:10px; bottom:10px; max-height:72vh; overflow-y:auto; margin:0; box-shadow:0 18px 60px rgba(9,18,42,.28); }
-      .place-cover { min-height:145px; }
-      .search-results { max-height:320px; overflow:auto; }
-    }
-    .map-search label { display:block; font-weight:700; margin-bottom:8px; }
-    .search-row { display:flex; gap:7px; }
-    .search-row input { min-width:0; flex:1; height:44px; padding:0 12px; border:1px solid #dce3ef; border-radius:11px; font:inherit; }
-    .search-row button { width:auto; min-width:76px; margin:0; }
-    .suggestions { display:none; position:absolute; z-index:20; top:76px; left:0; right:0; max-height:240px; overflow:auto; background:#fff; border:1px solid #dce3ef; border-radius:12px; box-shadow:0 12px 28px #17213f20; }
-    .suggestions.visible { display:block; }
-    .suggestion { display:block; width:100%; margin:0; padding:11px 12px; border-radius:0; background:#fff; color:#17213f; text-align:left; font-weight:500; border-bottom:1px solid #edf0f5; }
-    .suggestion:hover { background:#f3f6ff; }
-    .category-list { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
-    .category-chip { width:auto; min-height:34px; margin:0; padding:7px 10px; border-radius:999px; background:#edf2ff; color:#3159b9; font-size:12px; }
-    .category-chip:hover, .category-chip[aria-pressed="true"] { background:#2367ff; color:#fff; }
-    .search-results { display:grid; gap:8px; margin:12px 0 18px; }
-    .search-result { width:100%; margin:0; padding:11px 12px; border:1px solid #e4e9f2; border-radius:12px; background:#fff; color:#17213f; text-align:left; }
-    .search-result strong { display:block; margin-bottom:4px; }
-    .search-result span { display:block; color:#68738f; font-size:12px; line-height:1.45; font-weight:400; }
-    .search-heading { margin:12px 0 7px; font-size:14px; }
-    .place-details { display:none; margin:14px 0 18px; overflow:hidden; border:1px solid #e4e9f2; border-radius:16px; background:#fff; box-shadow:0 8px 24px #17213f0d; }
-    .place-details.visible { display:block; }
-    .place-cover { min-height:150px; display:flex; align-items:end; padding:16px; color:#fff; background:linear-gradient(135deg,#17213f,#3264ff 65%,#6848ea); }
-    .place-cover small { display:block; margin-bottom:6px; opacity:.85; }
-    .place-cover strong { display:block; font-size:20px; line-height:1.25; }
-    .place-details-body { padding:15px; }
-    .place-details-body p { margin:0 0 10px; color:#52607a; font-size:13px; line-height:1.55; }
-    .place-details-meta { color:#68738f; font-size:12px; margin-bottom:10px; }
-    .place-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .place-actions button { margin:0; font-size:12px; padding:9px; }
-    .place-close { float:right; width:auto; min-height:30px; margin:0 0 8px 8px; padding:4px 9px; background:#edf2ff; color:#3159b9; }
-    .place-photo-note { padding:12px; border:1px dashed #dce3ef; border-radius:10px; color:#68738f; font-size:12px; line-height:1.5; margin-bottom:12px; }
-    @media (max-width:700px) { .search-row button { min-width:68px; } .suggestions { top:76px; } main { padding:16px; } header { padding:16px; } }
   </style>
-<link href="shared.css" rel="stylesheet"/></head>
+</head>
 <body>
-<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a aria-current="page" class="active" href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
-<main>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
+<header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a aria-current="page" class="active" href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><a class="rg-favorite-link" href="index.html#favorites"><span>♡ Избранное</span></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
+<main id="main-content">
 <h1>Карта и маршруты</h1>
 <p class="intro">
       Выберите на карте начальную и конечную точки,
@@ -235,11 +131,13 @@
     </p>
 <div class="layout">
 <aside aria-labelledby="route-heading">
+<button type="button" class="map-panel-toggle" id="map-panel-toggle" aria-controls="map-controls" aria-expanded="false" hidden>Поиск и маршрут <span aria-hidden="true">↑</span></button>
+<div id="map-controls">
 <h2 id="map-search-heading">Карта путешественника</h2>
 <div class="map-search">
   <label for="place-search">Найти место</label>
   <div class="search-row">
-    <input id="place-search" type="search" placeholder="Город, кафе, музей…" autocomplete="off" aria-label="Поиск мест на карте" />
+    <input id="place-search" type="search" placeholder="Город, кафе, музей…" autocomplete="off" aria-label="Поиск мест на карте" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggestions" />
     <button id="search-submit" type="button">Найти</button>
   </div>
   <div class="suggestions" id="search-suggestions" role="listbox" aria-label="Подсказки поиска"></div>
@@ -255,7 +153,7 @@
 <h3 class="search-heading" id="results-heading" hidden>Результаты поиска</h3>
 <div class="search-results" id="search-results" aria-live="polite"></div>
 <section class="place-details" id="place-details" aria-live="polite" aria-label="Карточка места">
-  <div class="place-cover"><div><small id="place-category">Место на карте</small><strong id="place-title">Название объекта</strong></div></div>
+  <div class="place-cover"><div><small id="place-category">Место на карте</small><strong id="place-title" tabindex="-1">Название объекта</strong></div></div>
   <div class="place-details-body">
     <button class="place-close" id="place-close" type="button" aria-label="Закрыть карточку">Закрыть ✕</button>
     <div class="place-details-meta" id="place-address"></div>
@@ -302,10 +200,33 @@
           Для первой проверки выберите две близкие точки
           внутри одного города.
         </p>
+</div>
 </aside>
-<div aria-label="Карта 2ГИС" id="map"></div>
+<div class="map-canvas"><div aria-label="Карта 2ГИС" id="map"></div><div class="map-notice" id="map-notice" role="status">Загружаем карту 2ГИС…</div></div>
 </div>
 </main>
+<script>
+  (() => {
+    const layout = document.querySelector('.layout');
+    const toggle = document.getElementById('map-panel-toggle');
+    const controls = document.getElementById('map-controls');
+    const narrow = matchMedia('(max-width: 900px)');
+    function setPanel(open) {
+      controls.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('span').textContent = open ? '↓' : '↑';
+    }
+    function syncLayout() {
+      layout.classList.toggle('has-map-panel', narrow.matches);
+      toggle.hidden = !narrow.matches;
+      setPanel(!narrow.matches);
+    }
+    toggle.addEventListener('click', () => setPanel(toggle.getAttribute('aria-expanded') !== 'true'));
+    layout.addEventListener('rg:show-place', () => { if (narrow.matches) setPanel(true); });
+    narrow.addEventListener('change', syncLayout);
+    syncLayout();
+  })();
+</script>
 <script src="https://mapgl.2gis.com/api/js/v1"></script>
 <script src="https://unpkg.com/@2gis/mapgl-directions@^2/dist/directions.js"></script>
 <script>
@@ -321,6 +242,7 @@
       const status = document.getElementById("status");
       const pointA = document.getElementById("point-a");
       const pointB = document.getElementById("point-b");
+      const mapNotice = document.getElementById("map-notice");
       const buildButton = document.getElementById("build-route");
       const resetButton = document.getElementById("reset-route");
       const carModeButton = document.getElementById("car-mode");
@@ -343,6 +265,7 @@
       const placePhotoNote = document.getElementById("place-photo-note");
       let selectedPlace = null;
       let searchMarkers = [];
+      let markerClickAt = 0;
       let searchTimer = null;
       let searchRequestId = 0;
       let currentSearchCenter = null;
@@ -470,9 +393,34 @@
         );
       }
 
+      let activeSuggestionIndex = -1;
+
+      function setSuggestionsExpanded(expanded) {
+        suggestionsBox.classList.toggle("visible", expanded);
+        searchInput.setAttribute("aria-expanded", String(expanded));
+        if (!expanded) {
+          searchInput.removeAttribute("aria-activedescendant");
+          activeSuggestionIndex = -1;
+        }
+      }
+
       function hideSuggestions() {
-        suggestionsBox.classList.remove("visible");
+        setSuggestionsExpanded(false);
         suggestionsBox.replaceChildren();
+      }
+
+      function setActiveSuggestion(nextIndex) {
+        const items = [...suggestionsBox.querySelectorAll(".suggestion")];
+        if (!items.length) return;
+        activeSuggestionIndex = (nextIndex + items.length) % items.length;
+        items.forEach((item, index) => {
+          const active = index === activeSuggestionIndex;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-selected", String(active));
+        });
+        const activeItem = items[activeSuggestionIndex];
+        searchInput.setAttribute("aria-activedescendant", activeItem.id);
+        activeItem.scrollIntoView({ block: "nearest" });
       }
 
       function getSearchCenter() {
@@ -505,19 +453,27 @@
           const data = await request2Gis(url, "Suggest API");
           if (requestId !== searchRequestId) return;
           suggestionsBox.replaceChildren();
-          (data.result && data.result.items || data.items || []).slice(0, 7).forEach((item) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "suggestion";
-            button.textContent = item.full_name || item.name || item.value || query;
-            button.addEventListener("click", () => {
-              searchInput.value = button.textContent;
+          activeSuggestionIndex = -1;
+          searchInput.removeAttribute("aria-activedescendant");
+          (data.result && data.result.items || data.items || []).slice(0, 7).forEach((item, index) => {
+            // ARIA listbox expects option children; the input keeps DOM focus
+            // and uses aria-activedescendant while arrow keys move the highlight.
+            const option = document.createElement("div");
+            option.className = "suggestion";
+            option.id = `search-suggestion-${requestId}-${index}`;
+            option.setAttribute("role", "option");
+            option.setAttribute("aria-selected", "false");
+            option.textContent = item.full_name || item.name || item.value || query;
+            // Keep focus in the input when a suggestion is clicked with a mouse.
+            option.addEventListener("mousedown", (event) => event.preventDefault());
+            option.addEventListener("click", () => {
+              searchInput.value = option.textContent;
               hideSuggestions();
               searchPlaces(searchInput.value);
             });
-            suggestionsBox.appendChild(button);
+            suggestionsBox.appendChild(option);
           });
-          suggestionsBox.classList.toggle("visible", suggestionsBox.childElementCount > 0);
+          setSuggestionsExpanded(suggestionsBox.childElementCount > 0);
         } catch (error) {
           console.warn("2GIS suggestions unavailable:", error);
           hideSuggestions();
@@ -529,11 +485,19 @@
         searchMarkers = [];
       }
 
+      let focusBeforePlaceDetails = null;
+
       function closePlaceDetails() {
+        const wasOpen = placeDetails.classList.contains("visible");
         placeDetails.classList.remove("visible");
         resultsBox.hidden = false;
         resultsHeading.hidden = resultsBox.childElementCount === 0;
         selectedPlace = null;
+
+        if (wasOpen && focusBeforePlaceDetails && document.contains(focusBeforePlaceDetails)) {
+          focusBeforePlaceDetails.focus();
+        }
+        focusBeforePlaceDetails = null;
       }
 
       function setRoutePoint(coords, label, isStart) {
@@ -562,15 +526,26 @@
       }
 
       async function openPlaceDetails(item, coords) {
+        if (!placeDetails.classList.contains("visible")) {
+          focusBeforePlaceDetails =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+        }
         selectedPlace = { item, coords };
         resultsBox.hidden = true;
         resultsHeading.hidden = true;
         placeDetails.classList.add("visible");
-        // После выбора объекта возвращаем боковую панель наверх,
-        // чтобы карточка сразу была видна без ручной прокрутки.
+        placeDetails.closest('.layout').dispatchEvent(new Event('rg:show-place'));
+        // Прокручиваем только панель, не всю страницу с картой.
         const sidebar = placeDetails.closest("aside");
-        if (sidebar) sidebar.scrollTo({ top: 0, behavior: "smooth" });
+        if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+          const offset = sidebar.scrollTop + placeDetails.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - 52;
+          sidebar.scrollTo({ top: Math.max(0, offset), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
         placeTitle.textContent = item.name || item.full_name || "Объект 2ГИС";
+        // Фокус на заголовок карточки: скринридер объявит выбранный объект.
+        placeTitle.focus({ preventScroll: true });
         placeCategory.textContent = (item.rubrics || []).map((r) => r.name).filter(Boolean).join(" · ") || "Место на карте";
         placeAddress.textContent = item.address_name || item.full_address_name || "Адрес уточняется";
         placeDescription.textContent = "Загружаем подробную информацию…";
@@ -648,6 +623,14 @@
               icon: markerIcon(String(index + 1), "#7047eb"),
               size: [36, 44], anchor: [18, 44]
             });
+            marker.on("click", (event) => {
+              markerClickAt = Date.now();
+              if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+              map.setCenter(point);
+              map.setZoom(16);
+              currentSearchCenter = point;
+              openPlaceDetails(item, point);
+            });
             searchMarkers.push(marker);
           }
         });
@@ -708,12 +691,14 @@
       }
 
       if (MAP_KEY === "ВСТАВЬ_КЛЮЧ_КАРТЫ") {
+        mapNotice.textContent = "Карта недоступна: требуется ключ 2ГИС.";
         status.textContent =
           "Сначала вставьте ключ 2ГИС в переменную MAP_KEY.";
         return;
       }
 
       if (!window.mapgl || !window.mapgl.Directions) {
+        mapNotice.textContent = "Не удалось загрузить карту 2ГИС. Проверьте подключение и обновите страницу.";
         status.textContent =
           "Не удалось загрузить библиотеки 2ГИС. " +
           "Проверьте интернет и обновите страницу.";
@@ -724,7 +709,10 @@
         map = new mapgl.Map("map", {
           key: MAP_KEY,
           center: [37.62, 55.75],
-          zoom: 12
+          zoom: 12,
+          // Встроенная карта не забирает обычный скролл страницы.
+          disableZoomOnScroll: document.documentElement.classList.contains('is-embed'),
+          enableTwoFingerDragging: document.documentElement.classList.contains('is-embed')
         });
 
         directions = new mapgl.Directions(map, {
@@ -739,6 +727,7 @@
       });
       } catch (error) {
         console.error(error);
+        mapNotice.textContent = "Не удалось запустить карту 2ГИС. Попробуйте обновить страницу.";
         status.textContent =
           "Не удалось запустить карту. Откройте консоль " +
           "браузера, чтобы посмотреть причину.";
@@ -747,12 +736,15 @@
 
      map.on("styleload", () => {
   ready = true;
+  mapNotice.hidden = true;
   status.textContent =
     "Найдите место через поиск или выберите точку А на карте.";
   updateButtons();
 });
 
       map.on("error", (event) => {
+        mapNotice.hidden = false;
+        mapNotice.textContent = "Ошибка карты 2ГИС. Проверьте подключение и попробуйте ещё раз.";
         console.error("Ошибка 2ГИС:", event);
         status.textContent =
           "Ошибка карты. Проверьте доступ ключа к карте, " +
@@ -760,7 +752,7 @@
       });
 
       map.on("click", (event) => {
-        if (!ready || busy) return;
+        if (!ready || busy || Date.now() - markerClickAt < 200) return;
 
         if (points.length === 2) {
           status.textContent =
@@ -808,8 +800,34 @@
       });
       searchSubmit.addEventListener("click", () => searchPlaces(searchInput.value));
       searchInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") { event.preventDefault(); searchPlaces(searchInput.value); }
-        if (event.key === "Escape") hideSuggestions();
+        const suggestionsOpen = suggestionsBox.classList.contains("visible");
+        const items = [...suggestionsBox.querySelectorAll(".suggestion")];
+
+        if (event.key === "ArrowDown" && suggestionsOpen && items.length) {
+          event.preventDefault();
+          setActiveSuggestion(activeSuggestionIndex < 0 ? 0 : activeSuggestionIndex + 1);
+          return;
+        }
+        if (event.key === "ArrowUp" && suggestionsOpen && items.length) {
+          event.preventDefault();
+          setActiveSuggestion(activeSuggestionIndex < 0 ? items.length - 1 : activeSuggestionIndex - 1);
+          return;
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (suggestionsOpen && activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) {
+            const chosen = items[activeSuggestionIndex];
+            searchInput.value = chosen.textContent;
+            hideSuggestions();
+            searchPlaces(searchInput.value);
+          } else {
+            searchPlaces(searchInput.value);
+          }
+          return;
+        }
+        if (event.key === "Escape") {
+          hideSuggestions();
+        }
       });
       searchInput.addEventListener("input", () => {
         clearTimeout(searchTimer);
@@ -893,5 +911,5 @@
       });
     })();
   </script>
-<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>✦</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer><script defer="True" src="shared.js"></script></body>
+<footer class="rg-site-footer"><div class="rg-footer-inner"><div class="rg-footer-brand"><a aria-label="Рус Гид — главная" class="rg-brand rg-brand-footer" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><p>Открывай новые места, создавай маршруты и путешествуй по России.</p></div><div class="rg-footer-column"><h2>Путешествия</h2><div class="footer-links"><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Достопримечательности</a><a href="routes.html">Маршруты</a><a href="unusual.html">Необычная Россия</a></div></div><div class="rg-footer-column"><h2>Сервисы</h2><div class="footer-links"><a href="map.html">Карта</a><a href="housing.html">Жильё и отели</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a></div></div><div class="rg-footer-column"><h2>О проекте</h2><div class="footer-links"><a href="about.html">О Рус Гиде</a><a href="contacts.html">Написать нам</a><a href="privacy.html">Политика конфиденциальности</a></div></div><div class="rg-footer-bottom"><span>© 2026 Рус Гид · Путешествия по России</span><a href="index.html">На главную ↑</a></div></div></footer><script defer src="shared.js"></script></body>
 </html>
