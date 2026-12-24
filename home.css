@@ -593,8 +593,25 @@
 .living-map-stage { position: relative; overflow: hidden; background: var(--panel); color: var(--paper); padding: 24px clamp(16px, 3vw, 42px) 20px; }
 .living-map-stage-top, .living-map-stage-bottom { display: flex; justify-content: space-between; gap: 16px; color: #c2d8d4; font: 500 10px/1.4 var(--mono); letter-spacing: .07em; }
 .living-map-stage-top span:last-child, .living-map-stage-bottom span:last-child { color: var(--ice); }
-.living-map-canvas { display: block; width: 100%; height: auto; margin: 18px auto; cursor: crosshair; touch-action: pan-y; }
-.living-map-canvas:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; }
+.living-map-trigger { display: block; width: 100%; margin: 18px auto; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.living-map-trigger:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; }
+.living-map-canvas { display: block; width: 100%; height: auto; }
+/* The no-JS version keeps the full photograph visible. */
+.living-map-stage.is-ready .living-map-photo { opacity: 0; }
+.living-map-stage.is-ready .living-map-trigger[aria-pressed="true"] .living-map-photo,
+.living-map-stage.is-ready .living-map-trigger:focus-visible .living-map-photo { opacity: 1; }
+@media (hover: hover) {
+  .living-map-stage.is-ready .living-map-trigger:hover .living-map-photo { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .living-map-stage.is-motion-ready .living-map-photo { transition: opacity .85s cubic-bezier(.22,.7,.22,1); }
+  .living-map-photo image { transform-box: fill-box; transform-origin: center; transform: scale(1.055); }
+  .living-map-stage.is-motion-ready .living-map-photo image { transition: transform 1.1s cubic-bezier(.22,.7,.22,1); }
+  .living-map-trigger[aria-pressed="true"] .living-map-photo image, .living-map-trigger:focus-visible .living-map-photo image { transform: scale(1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .living-map-trigger:hover .living-map-photo image { transform: scale(1); }
+}
 .living-map-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 20px; padding-top: 16px; }
 .living-map-controls { display: flex; flex-wrap: wrap; gap: 6px; }
 .living-map-controls button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 700 13px/1.2 var(--sans); }
@@ -616,6 +633,6 @@
   .living-map-stage { padding: 16px 12px; }
   .living-map-stage-top, .living-map-stage-bottom { font-size: 9px; }
   .living-map-stage-bottom span:last-child { display: none; }
-  .living-map-canvas { margin: 24px auto; }
+  .living-map-trigger { margin: 24px auto; }
   .living-map-bottom { flex-direction: column; }
 }

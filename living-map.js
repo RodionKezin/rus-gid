@@ -1,9 +1,8 @@
 /* A photographic illustration, independent of the 2GIS map and network APIs. */
 (() => {
-  const svg = document.getElementById('living-map-canvas');
-  if (!svg) return;
-  const windowCircle = document.getElementById('living-map-window-circle');
-  const ring = document.getElementById('living-map-ring');
+  const trigger = document.getElementById('living-map-trigger');
+  if (!trigger) return;
+  const stage = trigger.closest('.living-map-stage');
   const image = document.getElementById('living-map-image');
   const status = document.getElementById('living-map-status');
   const buttons = [...document.querySelectorAll('[data-living-place]')];
@@ -12,35 +11,12 @@
     altai: { image: 'https://images.pexels.com/photos/33805577/pexels-photo-33805577.jpeg?auto=compress&cs=tinysrgb&w=1400', credit: 'Республика Алтай · фото Alexander Popovkin / Pexels' },
     karelia: { image: 'https://images.pexels.com/photos/5563087/pexels-photo-5563087.jpeg?auto=compress&cs=tinysrgb&w=1400', credit: 'Карелия · фото Yaroslav Shuraev / Pexels' }
   };
-  let x = 555, y = 290, request = 0;
-  function move(nextX, nextY) {
-    x = Math.max(0, Math.min(1000, nextX));
-    y = Math.max(0, Math.min(440, nextY));
-    for (const node of [windowCircle, ring]) {
-      node.setAttribute('cx', x);
-      node.setAttribute('cy', y);
-    }
-  }
-  function fromPointer(event) {
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    const local = point.matrixTransform(matrix.inverse());
-    move(local.x, local.y);
-  }
-  svg.addEventListener('pointerdown', fromPointer);
-  svg.addEventListener('pointermove', event => {
-    // Never capture touch: vertical gestures remain native page scrolling.
-    if (event.pointerType !== 'touch' || event.buttons) fromPointer(event);
-  });
-  svg.addEventListener('keydown', event => {
-    const delta = 30;
-    const shifts = { ArrowLeft: [-delta, 0], ArrowRight: [delta, 0], ArrowUp: [0, -delta], ArrowDown: [0, delta] };
-    if (!shifts[event.key]) return;
-    event.preventDefault();
-    move(x + shifts[event.key][0], y + shifts[event.key][1]);
+  let request = 0;
+  trigger.disabled = false;
+  stage.classList.add('is-ready');
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-motion-ready')));
+  trigger.addEventListener('click', () => {
+    trigger.setAttribute('aria-pressed', String(trigger.getAttribute('aria-pressed') !== 'true'));
   });
   buttons.forEach(button => {
     button.disabled = false;
