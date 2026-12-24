@@ -30,3 +30,7 @@
 - Карелия, лесное озеро: Yaroslav Shuraev — https://www.pexels.com/photo/aerial-view-of-the-trees-and-lake-in-the-forest-5563087/
 
 Страницы фотографий указывают местоположение и Pexels Free License: https://www.pexels.com/license/ .
+
+## Самостоятельный фотоатлас
+
+Фотосилуэт использует локальный снимок Байкала Константина Сыченко и фотографии Алтая и Карелии из фотоленты выше. Фотография заполняет силуэт художественно и не изображает точку, над которой находится указатель. Контур получен из общедоступного набора Natural Earth, 1:110m admin 0 countries (версия файла из [репозитория Natural Earth](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson)); данные приведены к упрощённой прямоугольной проекции и используются только как иллюстрация. [Условия Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/): public domain.
