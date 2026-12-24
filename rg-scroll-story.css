@@ -10,7 +10,7 @@ main#main-content { overflow: visible; }
   position: relative;
   isolation: isolate;
   margin: 0;
-  background: #ece6da;
+  background: #f3f0e8;
 }
 
 .rg-story-stage {
@@ -18,8 +18,8 @@ main#main-content { overflow: visible; }
   min-height: calc(100svh - var(--rg-story-header-offset));
   height: calc(100svh - var(--rg-story-header-offset));
   overflow: hidden;
-  background: #ece6da;
-  color: #211f1a;
+  background: #f3f0e8;
+  color: #171918;
   transform: translateZ(0);
 }
 
@@ -45,7 +45,7 @@ main#main-content { overflow: visible; }
 
 .rg-story-signature i {
   margin: 0 7px;
-  color: #a63d2a;
+  color: #9b2f20;
   font-style: normal;
 }
 
@@ -74,9 +74,9 @@ main#main-content { overflow: visible; }
 }
 
 .rg-story-scene {
-  --scene-bg: #ece6da;
-  --scene-ink: #211f1a;
-  --scene-accent: #a63d2a;
+  --scene-bg: #f3f0e8;
+  --scene-ink: #171918;
+  --scene-accent: #9b2f20;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -89,13 +89,13 @@ main#main-content { overflow: visible; }
 }
 
 .rg-story-scene[data-story-scene="1"] {
-  --scene-bg: #ddd3c2;
-  --scene-ink: #211f1a;
-  --scene-accent: #a63d2a;
+  --scene-bg: #c9d1c4;
+  --scene-ink: #171918;
+  --scene-accent: #9b2f20;
 }
 
 .rg-story-scene[data-story-scene="2"] {
-  --scene-bg: #292720;
+  --scene-bg: #171918;
   --scene-ink: #f6f2ea;
   --scene-accent: #dfa991;
 }

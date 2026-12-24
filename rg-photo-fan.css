@@ -1,10 +1,10 @@
 /* Рус Гид — photo fan / Experiment 02
    One isolated interaction component. No global typography or site resets. */
 .rg-photo-fan {
-  --fan-ink: #211f1a;
+  --fan-ink: #171918;
   --fan-muted: #6e685c;
-  --fan-paper: #ece6da;
-  --fan-accent: #a63d2a;
+  --fan-paper: #e7e8df;
+  --fan-accent: #9b2f20;
   position: relative;
   isolation: isolate;
   overflow: hidden;
