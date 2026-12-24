@@ -40,5 +40,55 @@
     }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     scenes.forEach(scene => observer.observe(scene));
   }
+  // Each chapter animates independently as it enters the viewport. Nothing is
+  // pinned or hidden until JS starts, and exiting chapters never remain stacked.
+  if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function') {
+    const inView = new WeakSet();
+    const running = new Map();
+    function cancelScene(scene) {
+      const animations = running.get(scene) || [];
+      animations.forEach(animation => animation.cancel());
+      running.delete(scene);
+    }
+    function reveal(scene) {
+      if (motion.matches) return;
+      cancelScene(scene);
+      const animations = [];
+      const image = scene.querySelector('.rg-story-image-main');
+      const detail = scene.querySelector('.rg-story-image-detail');
+      if (image) animations.push(image.animate([
+        { opacity: .65, clipPath: 'inset(8% 0 8% 0)' },
+        { opacity: 1, clipPath: 'inset(0 0 0 0)' }
+      ], { duration: 820, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
+      if (detail) animations.push(detail.animate([
+        { opacity: .6, translate: '0 18px' }, { opacity: 1, translate: '0 0' }
+      ], { duration: 760, delay: 100, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
+      scene.querySelectorAll('.rg-story-overline, .rg-story-copy h2, .rg-story-description, .rg-story-link').forEach((item, index) => {
+        const targetOpacity = index === 2 ? .8 : 1;
+        animations.push(item.animate([
+          { opacity: targetOpacity * .68, translate: '0 20px' }, { opacity: targetOpacity, translate: '0 0' }
+        ], { duration: 650, delay: 80 + index * 85, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'backwards' }));
+      });
+      running.set(scene, animations);
+      Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+        if (running.get(scene) === animations) running.delete(scene);
+      });
+    }
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
+        if (!isIntersecting) {
+          inView.delete(target);
+          cancelScene(target);
+        } else if (intersectionRatio >= .12 && !inView.has(target)) {
+          inView.add(target);
+          reveal(target);
+        }
+      });
+    }, { threshold: [0, .12] });
+    scenes.forEach(scene => revealObserver.observe(scene));
+    motion.addEventListener('change', () => {
+      if (motion.matches) [...running.keys()].forEach(cancelScene);
+    });
+  }
   setActive(0);
 })();
