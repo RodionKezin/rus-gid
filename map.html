@@ -22,6 +22,18 @@
     .map-canvas { position: relative; min-width: 0; }
     #map { min-width: 0; height: 760px; background: var(--paper-2); }
     .map-notice { position: absolute; top: 16px; left: 16px; right: 16px; padding: 14px 16px; background: var(--card); color: var(--ink); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.5; pointer-events: none; }
+    .atlas-picks { margin: 0 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .atlas-picks h3 { margin: 0 0 7px; font: 700 11px/1.4 var(--sans); color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+    .atlas-picks p { color: var(--ink-2); font-size: 12px; line-height: 1.5; }
+    .atlas-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .atlas-buttons button { min-height: 40px; padding: 7px 11px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 13px; }
+    .atlas-buttons button[aria-pressed="true"] { background: var(--panel); border-color: var(--panel); color: var(--paper); }
+    .atlas-card { margin-top: 14px; border: 1px solid var(--line); background: var(--paper); }
+    .atlas-card img { display: block; width: 100%; height: 130px; object-fit: cover; }
+    .atlas-card-body { padding: 12px; }
+    .atlas-card strong { display: block; font: 700 21px/1.2 var(--serif); }
+    .atlas-card p { margin-top: 5px; }
+    .atlas-card a { display: inline-block; margin-top: 9px; color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     .map-search { position: relative; margin: 0 0 16px; }
     .map-search label { display: block; margin-bottom: 7px; color: var(--ink-2); font-size: 13px; }
     .search-row { display: flex; }
@@ -58,9 +70,9 @@
     .place-details { display: none; margin: 16px 0 18px; overflow: hidden; border: 1px solid var(--ink); background: var(--paper); }
     .place-details.visible { display: block; }
     .place-cover { min-height: 150px; display: flex; align-items: end; padding: 16px 18px; background: var(--ink); color: var(--card); }
-    .place-cover small { display: block; margin-bottom: 6px; color: #d9a08d; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .place-cover small { display: block; margin-bottom: 6px; color: #55c5ce; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
     .place-cover strong { display: block; font: 700 21px/1.2 var(--serif); }
-    .place-cover strong:focus-visible { outline: 2px solid #d9a08d; outline-offset: 3px; }
+    .place-cover strong:focus-visible { outline: 2px solid #55c5ce; outline-offset: 3px; }
     .place-details-body { padding: 16px 18px; }
     .place-details-body p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; line-height: 1.55; }
     .place-details-meta { position: relative; margin-bottom: 10px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
@@ -134,6 +146,19 @@
 <button type="button" class="map-panel-toggle" id="map-panel-toggle" aria-controls="map-controls" aria-expanded="false" hidden>Поиск и маршрут <span aria-hidden="true">↑</span></button>
 <div id="map-controls">
 <h2 id="map-search-heading">Карта путешественника</h2>
+<section class="atlas-picks" aria-labelledby="atlas-picks-heading">
+  <h3 id="atlas-picks-heading">Три точки на карте</h3>
+  <p>Выберите направление, чтобы приблизить карту. Поиск покажет места рядом с выбранной точкой.</p>
+  <div class="atlas-buttons" role="group" aria-label="Направления">
+    <button type="button" data-atlas="baikal" aria-pressed="false">Байкал</button>
+    <button type="button" data-atlas="altai" aria-pressed="false">Алтай</button>
+    <button type="button" data-atlas="karelia" aria-pressed="false">Карелия</button>
+  </div>
+  <div class="atlas-card" id="atlas-card" hidden>
+    <img id="atlas-image" alt="" loading="lazy" decoding="async" />
+    <div class="atlas-card-body"><strong id="atlas-title"></strong><p id="atlas-description"></p><a id="atlas-link" href="cities.html" target="_top">Подробнее →</a></div>
+  </div>
+</section>
 <div class="map-search">
   <label for="place-search">Найти место</label>
   <div class="search-row">
@@ -278,6 +303,36 @@
       let directions;
       let ready = false;
       let userLocationMarker = null;
+      let atlasMarker = null;
+
+      // Координаты обозначают конкретные точки, а не границы регионов.
+      const atlasPlaces = {
+        baikal: { center: [104.863191, 51.859990], title: "Байкал · Листвянка", description: "Посёлок на берегу Байкала у истока Ангары. Отсюда можно исследовать южную часть озера.", image: "assets/photos/baikal-sychenko-preview.jpg", alt: "Берег озера Байкал", href: "details.html?type=direction&name=%D0%91%D0%B0%D0%B9%D0%BA%D0%B0%D0%BB" },
+        altai: { center: [85.9637, 51.9578], title: "Алтай · Горно-Алтайск", description: "Столица Республики Алтай и отправная точка путешествий по горному региону.", image: "https://images.pexels.com/photos/33805577/pexels-photo-33805577.jpeg?auto=compress&cs=tinysrgb&w=600", alt: "Горная дорога в Республике Алтай", href: "details.html?type=direction&name=%D0%90%D0%BB%D1%82%D0%B0%D0%B9" },
+        karelia: { center: [34.34691, 61.78491], title: "Карелия · Петрозаводск", description: "Столица Карелии на западном берегу Онежского озера.", image: "https://images.pexels.com/photos/5563087/pexels-photo-5563087.jpeg?auto=compress&cs=tinysrgb&w=600", alt: "Лесное озеро в Карелии", href: "details.html?type=route&name=%D0%9A%D0%B0%D1%80%D0%B5%D0%BB%D0%B8%D1%8F%3A%20%D0%B2%D0%BE%D0%B4%D0%B0%2C%20%D0%BA%D0%B0%D0%BC%D0%BD%D0%B8%20%D0%B8%20%D1%82%D0%B8%D1%88%D0%B8%D0%BD%D0%B0" }
+      };
+      document.getElementById("atlas-image").addEventListener("error", (event) => { event.currentTarget.hidden = true; });
+      document.querySelectorAll('[data-atlas]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (!ready) { mapNotice.hidden = false; return; }
+          const place = atlasPlaces[button.dataset.atlas];
+          document.querySelectorAll('[data-atlas]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+          const image = document.getElementById('atlas-image');
+          image.hidden = false; image.alt = place.alt; image.src = place.image;
+          document.getElementById('atlas-title').textContent = place.title;
+          document.getElementById('atlas-description').textContent = place.description;
+          document.getElementById('atlas-link').href = place.href;
+          document.getElementById('atlas-card').hidden = false;
+          currentSearchCenter = place.center;
+          const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (atlasMarker) atlasMarker.destroy();
+          atlasMarker = new mapgl.Marker(map, { coordinates: place.center, icon: markerIcon("•", "#17676f"), size: [42, 50], anchor: [21, 50] });
+          atlasMarker.on('click', (event) => { markerClickAt = Date.now(); if (event && event.stopPropagation) event.stopPropagation(); });
+          map.setCenter(place.center, { animate, duration: 1200 });
+          map.setZoom(10, { animate, duration: 1200 });
+          status.textContent = `Карта приближена к точке ${place.title}. Ищите места рядом или выберите точки маршрута.`;
+        });
+      });
 
       function updateButtons() {
         buildButton.disabled =
@@ -357,7 +412,7 @@
 
             userLocationMarker = new mapgl.Marker(map, {
               coordinates: coords,
-              icon: markerIcon("●", "#1687ff"),
+              icon: markerIcon("●", "#17676f"),
               size: [42, 50],
               anchor: [21, 50]
             });
@@ -512,13 +567,13 @@
           points = [coords];
           pointA.textContent = `${label} · ${formatCoordinates(coords)}`;
           pointB.textContent = "Выберите точку Б";
-          markers.push(new mapgl.Marker(map, { coordinates: coords, icon: markerIcon("А", "#2367ff"), size: [42, 50], anchor: [21, 50] }));
+          markers.push(new mapgl.Marker(map, { coordinates: coords, icon: markerIcon("А", "#17676f"), size: [42, 50], anchor: [21, 50] }));
         } else {
           if (points.length === 1) points.push(coords);
           else points[1] = coords;
           pointB.textContent = `${label} · ${formatCoordinates(coords)}`;
-          markers.push(new mapgl.Marker(map, { coordinates: points[0], icon: markerIcon("А", "#2367ff"), size: [42, 50], anchor: [21, 50] }));
-          markers.push(new mapgl.Marker(map, { coordinates: coords, icon: markerIcon("Б", "#7047eb"), size: [42, 50], anchor: [21, 50] }));
+          markers.push(new mapgl.Marker(map, { coordinates: points[0], icon: markerIcon("А", "#17676f"), size: [42, 50], anchor: [21, 50] }));
+          markers.push(new mapgl.Marker(map, { coordinates: coords, icon: markerIcon("Б", "#a9452d"), size: [42, 50], anchor: [21, 50] }));
         }
         routeSummary.classList.remove("visible");
         status.textContent = points.length === 2 ? "Начальная и конечная точки выбраны. Можно построить маршрут." : "Начальная точка установлена. Выберите место назначения.";
@@ -620,7 +675,7 @@
           if (point && point.every(Number.isFinite)) {
             const marker = new mapgl.Marker(map, {
               coordinates: point,
-              icon: markerIcon(String(index + 1), "#7047eb"),
+              icon: markerIcon(String(index + 1), "#a9452d"),
               size: [36, 44], anchor: [18, 44]
             });
             marker.on("click", (event) => {
@@ -769,7 +824,7 @@
           coordinates: coords,
           icon: markerIcon(
             isStart ? "А" : "Б",
-            isStart ? "#2367ff" : "#7047eb"
+            isStart ? "#17676f" : "#a9452d"
           ),
           size: [42, 50],
           anchor: [21, 50]

@@ -1,10 +1,10 @@
 /* Рус Гид — photo fan / Experiment 02
    One isolated interaction component. No global typography or site resets. */
 .rg-photo-fan {
-  --fan-ink: #171918;
-  --fan-muted: #6e685c;
-  --fan-paper: #e7e8df;
-  --fan-accent: #9b2f20;
+  --fan-ink: #0b171b;
+  --fan-muted: #52666a;
+  --fan-paper: #e1e8e4;
+  --fan-accent: #17676f;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -107,9 +107,9 @@
   inset: 0;
   display: block;
   overflow: hidden;
-  border: 5px solid #fdfbf6;
+  border: 5px solid #fcfbf7;
   border-radius: 0;
-  background: #c9bfac;
+  background: #bdcfcb;
   box-shadow: none;
   transform: scale(1);
   transition: transform .32s cubic-bezier(.2,.75,.2,1), box-shadow .32s ease;
@@ -221,7 +221,7 @@
   font-size: 13px;
   line-height: 1.6;
 }
-.rg-fan-caption-copy small { color: #6e685c; font-size: 10px; }
+.rg-fan-caption-copy small { color: #52666a; font-size: 10px; }
 .rg-fan-caption-link {
   display: inline-flex;
   align-items: center;

@@ -2,25 +2,27 @@
 
 /* ==========================================================
    РУС ГИД — Visual Identity 2.0
-   Графит, бумага, сигнальный красный и шалфей.
+   Cinematic Northern Editorial: глубокий северный тон, светлая бумага, лёд и терракота.
    Антиква для редакции, гротеск для интерфейса, моноширинный для метаданных.
    ========================================================== */
 
 :root {
-  --ink: #171918;
-  --ink-2: #45413a;
-  --muted: #6e685c;
-  --paper: #f3f0e8;
-  --paper-2: #e7e8df;
-  --paper-3: #c9d1c4;
-  --card: #fdfbf6;
-  --line: #d3cbb9;
-  --line-strong: #b3aa96;
-  --accent: #9b2f20;
-  --signal: #e34c32;
-  --sage: #c9d1c4;
-  --accent-dark: #86301f;
-  --accent-soft: #f1e2dc;
+  --ink: #0b171b;
+  --panel: #172b31;
+  --ice: #55c5ce;
+  --ink-2: #344b50;
+  --muted: #52666a;
+  --paper: #f0eee6;
+  --paper-2: #e1e8e4;
+  --paper-3: #bdcfcb;
+  --card: #fcfbf7;
+  --line: #c6d2cf;
+  --line-strong: #9eafac;
+  --accent: #17676f;
+  --signal: #f07854;
+  --sage: #bdcfcb;
+  --accent-dark: #12545b;
+  --accent-soft: #d8edeb;
   --ok: #2c6148;
   --serif: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
   --sans: 'Manrope', 'Arial', 'Helvetica Neue', sans-serif;
@@ -39,7 +41,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-body::selection { background: #e4c7bd; color: var(--ink); }
+body::selection { background: #b5e3e3; color: var(--ink); }
 img { max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
