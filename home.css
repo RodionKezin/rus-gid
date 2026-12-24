@@ -15,12 +15,16 @@
   .rg-entrance-inner i { display: block; width: 100%; height: 2px; background: var(--signal); transform-origin: left; animation: rg-route-line .65s ease-out both; }
   .journey-title-block h1 { animation: rg-hero-copy .85s cubic-bezier(.22,.7,.22,1) .1s backwards; }
   .journey-lead { animation: rg-hero-copy .85s cubic-bezier(.22,.7,.22,1) .22s backwards; }
-  .journey-cover img { animation: rg-hero-photo 1.15s cubic-bezier(.22,.7,.22,1) .08s backwards; }
+  .journey-cover img { animation: rg-hero-photo 1.4s cubic-bezier(.22,.7,.22,1) .08s backwards; }
+  .journey-eyebrow { animation: rg-hero-copy .75s cubic-bezier(.22,.7,.22,1) .05s backwards; }
+  .journey-proof, .journey-search-title { animation: rg-hero-copy .8s cubic-bezier(.22,.7,.22,1) .35s backwards; }
   html.rg-intro .journey-title-block h1 { animation-delay: .68s; }
   html.rg-intro .journey-lead { animation-delay: .8s; }
   html.rg-intro .journey-cover img { animation-delay: .65s; }
+  html.rg-intro .journey-eyebrow { animation-delay: .6s; }
+  html.rg-intro .journey-proof, html.rg-intro .journey-search-title { animation-delay: .95s; }
   @keyframes rg-hero-copy { from { opacity: .65; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes rg-hero-photo { from { opacity: .75; transform: scale(1.045); } to { opacity: 1; transform: scale(1); } }
+  @keyframes rg-hero-photo { from { opacity: .75; transform: scale(1.065); clip-path: inset(10% 0 10% 0); } to { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0); } }
   @keyframes rg-route-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @keyframes rg-entrance-out { 0%, 48% { transform: translateY(0); visibility: visible; } 99% { visibility: visible; } 100% { transform: translateY(-100%); visibility: hidden; } }
 }
@@ -552,4 +556,29 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #russia-canvas, .journey-map-fallback, .journey-destination, .chat-window, .toast { transition: none !important; }
+}
+
+/* Motion is progressive: native scrolling, no hidden pre-JS state. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #routes .route-image img { transition: transform .8s cubic-bezier(.16,1,.3,1); }
+  #routes .route-card:hover .route-image img, #routes .route-card:focus-within .route-image img { transform: scale(1.08); }
+  .mood-card::after { transition: transform .35s cubic-bezier(.16,1,.3,1); }
+  .mood-card:hover::after, .mood-card:focus-visible::after { transform: translate(5px, -5px); }
+  .journey-submit span { transition: transform .35s cubic-bezier(.16,1,.3,1); }
+  .journey-submit:hover span { transform: translate(4px, -4px); }
+  #cities .save-button { transition: background-color .2s ease, color .2s ease, transform .3s cubic-bezier(.16,1,.3,1); }
+  #cities .save-button:hover { transform: scale(1.12); }
+}
+/* Scroll-linked depth only where the image has a clipping frame. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+    #routes .route-image img {
+      animation: rg-image-drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes rg-image-drift {
+      from { translate: 0 -3%; scale: 1.07; }
+      to { translate: 0 3%; scale: 1.07; }
+    }
+  }
 }
