@@ -192,8 +192,12 @@
     stage.classList.add('is-live');
   }
 
-  const useStaticMap = window.matchMedia('(max-width: 720px)').matches;
-  if (!useStaticMap) {
+  // Загружаем WebGL только когда пользователь раскрывает схему.
+  const experiment = document.getElementById('journey-experiment');
+  let sceneStarted = false;
+  async function startScene() {
+    if (sceneStarted || window.matchMedia('(max-width: 720px)').matches) return;
+    sceneStarted = true;
     try {
       if (!('WebGLRenderingContext' in window)) throw new Error('WebGL is unavailable');
       await initScene();
@@ -204,7 +208,12 @@
       if (renderer) renderer.dispose();
     }
   }
-
-  // The destination selector remains functional even when WebGL or the CDN is unavailable.
+  if (experiment) {
+    experiment.addEventListener('toggle', () => { if (experiment.open) startScene(); });
+    if (experiment.open) startScene();
+  } else {
+    startScene();
+  }
+  // Кнопки работают также при недоступности WebGL или внешнего CDN.
   selectPlace(activeKey, false);
 })();

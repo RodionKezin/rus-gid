@@ -5,18 +5,23 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Карта и маршруты — Рус Гид</title>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');</script>
 <link href="shared.css" rel="stylesheet"/>
 <style>
     main#main-content { width: min(1400px, calc(100% - 40px)); margin: 0 auto; padding: clamp(28px, 4vw, 48px) 0 0; }
     h1 { max-width: 860px; }
     .intro { max-width: 700px; margin: 14px 0 26px; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
     .layout {
-      display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
-      border: 1px solid var(--ink); background: var(--card);
+      display: grid; grid-template-columns: minmax(320px, 370px) minmax(0, 1fr);
+      position: relative; border: 1px solid var(--ink); background: var(--card);
     }
+    .map-panel-toggle { display: none; }
+    .map-panel-toggle[hidden] { display: none !important; }
     aside { min-width: 0; max-height: 760px; overflow-y: auto; padding: 22px 22px 28px; border-right: 1px solid var(--line); }
     aside h2 { margin: 0 0 16px; font-size: 22px; }
+    .map-canvas { position: relative; min-width: 0; }
     #map { min-width: 0; height: 760px; background: var(--paper-2); }
+    .map-notice { position: absolute; top: 16px; left: 16px; right: 16px; padding: 14px 16px; background: var(--card); color: var(--ink); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.5; pointer-events: none; }
     .map-search { position: relative; margin: 0 0 16px; }
     .map-search label { display: block; margin-bottom: 7px; color: var(--ink-2); font-size: 13px; }
     .search-row { display: flex; }
@@ -64,15 +69,18 @@
     .place-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .place-actions button { min-height: 42px; padding: 8px; font-size: 12px; }
     .place-close { float: right; width: auto; min-height: 30px; margin: 0 0 8px 8px; padding: 4px 10px; font-size: 12px; }
-    aside > button, .place-actions button, .search-row button {
+    #map-controls > button, .place-actions button, .search-row button {
       min-height: 44px; margin-top: 10px; padding: 10px 14px; width: 100%;
       border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--card); font-size: 13px;
     }
-    aside > button:hover, .search-row button:hover { background: var(--accent); border-color: var(--accent); }
+    #map-controls > button:hover, .search-row button:hover { background: var(--accent); border-color: var(--accent); }
+    .search-row button { flex: 0 0 auto; width: auto; min-width: 80px; margin: 0; }
     aside button.secondary, .place-actions button.secondary, .place-close {
       background: transparent; border-color: var(--line-strong); color: var(--ink);
     }
     aside button.secondary:hover, .place-actions button.secondary:hover, .place-close:hover { background: var(--paper-2); border-color: var(--ink); }
+    #map-controls > button.secondary { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+    #map-controls > button.secondary:hover { background: var(--paper-2); border-color: var(--ink); }
     button:disabled { opacity: .45; cursor: not-allowed; }
     #locate-me { margin: 0 0 10px; }
     #locate-me.is-loading { opacity: .7; cursor: wait; }
@@ -89,10 +97,22 @@
     .route-summary strong { display: block; margin-bottom: 4px; }
     #status { margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
     .note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    /* Встроенная версия использует тот же инструмент и API, без повторной шапки. */
+    .is-embed .rg-site-header, .is-embed .rg-site-footer, .is-embed main > h1, .is-embed main > .intro { display: none; }
+    .is-embed main#main-content { width: 100%; padding: 0; }
+    .is-embed .layout { border: 0; }
+    .is-embed #map { height: 100vh; min-height: 0; }
+    .is-embed aside { max-height: 100vh; }
     @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      aside { max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
-      #map { height: 54vh; min-height: 340px; }
+      .layout { display: flex; flex-direction: column; }
+      #map { order: 0; height: max(400px, calc(100svh - 160px)); }
+      aside { order: 1; max-height: none; overflow: visible; border-right: 0; border-bottom: 0; border-top: 1px solid var(--line); }
+      /* JS enables a compact bottom panel; without JS all controls remain visible. */
+      .layout.has-map-panel { display: block; }
+      .is-embed #map { height: 100vh; min-height: 0; }
+      .has-map-panel aside { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: 12px; max-height: 60%; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 18px; border: 1px solid var(--ink); background: var(--card); box-shadow: 0 12px 30px rgba(23,25,24,.18); }
+      .has-map-panel .map-panel-toggle { position: sticky; top: -12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; text-align: left; }
+      .has-map-panel aside h2:first-child { margin-top: 12px; }
     }
     @media (max-width: 700px) {
       main#main-content { width: calc(100% - 28px); }
@@ -111,6 +131,8 @@
     </p>
 <div class="layout">
 <aside aria-labelledby="route-heading">
+<button type="button" class="map-panel-toggle" id="map-panel-toggle" aria-controls="map-controls" aria-expanded="false" hidden>Поиск и маршрут <span aria-hidden="true">↑</span></button>
+<div id="map-controls">
 <h2 id="map-search-heading">Карта путешественника</h2>
 <div class="map-search">
   <label for="place-search">Найти место</label>
@@ -178,10 +200,33 @@
           Для первой проверки выберите две близкие точки
           внутри одного города.
         </p>
+</div>
 </aside>
-<div aria-label="Карта 2ГИС" id="map"></div>
+<div class="map-canvas"><div aria-label="Карта 2ГИС" id="map"></div><div class="map-notice" id="map-notice" role="status">Загружаем карту 2ГИС…</div></div>
 </div>
 </main>
+<script>
+  (() => {
+    const layout = document.querySelector('.layout');
+    const toggle = document.getElementById('map-panel-toggle');
+    const controls = document.getElementById('map-controls');
+    const narrow = matchMedia('(max-width: 900px)');
+    function setPanel(open) {
+      controls.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('span').textContent = open ? '↓' : '↑';
+    }
+    function syncLayout() {
+      layout.classList.toggle('has-map-panel', narrow.matches);
+      toggle.hidden = !narrow.matches;
+      setPanel(!narrow.matches);
+    }
+    toggle.addEventListener('click', () => setPanel(toggle.getAttribute('aria-expanded') !== 'true'));
+    layout.addEventListener('rg:show-place', () => { if (narrow.matches) setPanel(true); });
+    narrow.addEventListener('change', syncLayout);
+    syncLayout();
+  })();
+</script>
 <script src="https://mapgl.2gis.com/api/js/v1"></script>
 <script src="https://unpkg.com/@2gis/mapgl-directions@^2/dist/directions.js"></script>
 <script>
@@ -197,6 +242,7 @@
       const status = document.getElementById("status");
       const pointA = document.getElementById("point-a");
       const pointB = document.getElementById("point-b");
+      const mapNotice = document.getElementById("map-notice");
       const buildButton = document.getElementById("build-route");
       const resetButton = document.getElementById("reset-route");
       const carModeButton = document.getElementById("car-mode");
@@ -219,6 +265,7 @@
       const placePhotoNote = document.getElementById("place-photo-note");
       let selectedPlace = null;
       let searchMarkers = [];
+      let markerClickAt = 0;
       let searchTimer = null;
       let searchRequestId = 0;
       let currentSearchCenter = null;
@@ -489,10 +536,13 @@
         resultsBox.hidden = true;
         resultsHeading.hidden = true;
         placeDetails.classList.add("visible");
-        // После выбора объекта возвращаем боковую панель наверх,
-        // чтобы карточка сразу была видна без ручной прокрутки.
+        placeDetails.closest('.layout').dispatchEvent(new Event('rg:show-place'));
+        // Прокручиваем только панель, не всю страницу с картой.
         const sidebar = placeDetails.closest("aside");
-        if (sidebar) sidebar.scrollTo({ top: 0, behavior: "smooth" });
+        if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+          const offset = sidebar.scrollTop + placeDetails.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - 52;
+          sidebar.scrollTo({ top: Math.max(0, offset), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
         placeTitle.textContent = item.name || item.full_name || "Объект 2ГИС";
         // Фокус на заголовок карточки: скринридер объявит выбранный объект.
         placeTitle.focus({ preventScroll: true });
@@ -573,6 +623,14 @@
               icon: markerIcon(String(index + 1), "#7047eb"),
               size: [36, 44], anchor: [18, 44]
             });
+            marker.on("click", (event) => {
+              markerClickAt = Date.now();
+              if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+              map.setCenter(point);
+              map.setZoom(16);
+              currentSearchCenter = point;
+              openPlaceDetails(item, point);
+            });
             searchMarkers.push(marker);
           }
         });
@@ -633,12 +691,14 @@
       }
 
       if (MAP_KEY === "ВСТАВЬ_КЛЮЧ_КАРТЫ") {
+        mapNotice.textContent = "Карта недоступна: требуется ключ 2ГИС.";
         status.textContent =
           "Сначала вставьте ключ 2ГИС в переменную MAP_KEY.";
         return;
       }
 
       if (!window.mapgl || !window.mapgl.Directions) {
+        mapNotice.textContent = "Не удалось загрузить карту 2ГИС. Проверьте подключение и обновите страницу.";
         status.textContent =
           "Не удалось загрузить библиотеки 2ГИС. " +
           "Проверьте интернет и обновите страницу.";
@@ -649,7 +709,10 @@
         map = new mapgl.Map("map", {
           key: MAP_KEY,
           center: [37.62, 55.75],
-          zoom: 12
+          zoom: 12,
+          // Встроенная карта не забирает обычный скролл страницы.
+          disableZoomOnScroll: document.documentElement.classList.contains('is-embed'),
+          enableTwoFingerDragging: document.documentElement.classList.contains('is-embed')
         });
 
         directions = new mapgl.Directions(map, {
@@ -664,6 +727,7 @@
       });
       } catch (error) {
         console.error(error);
+        mapNotice.textContent = "Не удалось запустить карту 2ГИС. Попробуйте обновить страницу.";
         status.textContent =
           "Не удалось запустить карту. Откройте консоль " +
           "браузера, чтобы посмотреть причину.";
@@ -672,12 +736,15 @@
 
      map.on("styleload", () => {
   ready = true;
+  mapNotice.hidden = true;
   status.textContent =
     "Найдите место через поиск или выберите точку А на карте.";
   updateButtons();
 });
 
       map.on("error", (event) => {
+        mapNotice.hidden = false;
+        mapNotice.textContent = "Ошибка карты 2ГИС. Проверьте подключение и попробуйте ещё раз.";
         console.error("Ошибка 2ГИС:", event);
         status.textContent =
           "Ошибка карты. Проверьте доступ ключа к карте, " +
@@ -685,7 +752,7 @@
       });
 
       map.on("click", (event) => {
-        if (!ready || busy) return;
+        if (!ready || busy || Date.now() - markerClickAt < 200) return;
 
         if (points.length === 2) {
           status.textContent =

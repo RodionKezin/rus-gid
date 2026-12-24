@@ -592,3 +592,9 @@ p { margin: 0; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Переходы между страницами — прогрессивное улучшение браузера, без задержки навигации. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+}

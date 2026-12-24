@@ -132,9 +132,8 @@
   cards.forEach((card, index) => {
     card.addEventListener('click', () => selectCard(index));
     card.addEventListener('focus', () => selectCard(index));
-    card.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') selectCard(index);
-    });
+    // Выбор только по нажатию или фокусу: прокрутка под неподвижным
+    // курсором не должна неожиданно менять подпись на другое место.
   });
 
   if (toggle) {

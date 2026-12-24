@@ -85,7 +85,6 @@ main#main-content { overflow: visible; }
   visibility: hidden;
   opacity: 0;
   clip-path: inset(0 0 100% 0);
-  will-change: clip-path, opacity;
 }
 
 .rg-story-scene[data-story-scene="1"] {
@@ -125,7 +124,6 @@ main#main-content { overflow: visible; }
   margin: 0;
   overflow: hidden;
   background: #aaa;
-  will-change: transform, clip-path;
 }
 
 .rg-story-image img {
@@ -150,10 +148,10 @@ main#main-content { overflow: visible; }
 
 .rg-story-image-detail {
   z-index: 4;
-  top: 18%;
-  right: 8%;
-  width: 24%;
-  height: 31%;
+  top: 13%;
+  right: 7.5%;
+  width: 25%;
+  height: 29%;
   border: 7px solid var(--scene-bg);
   transform: rotate(2.2deg);
 }
@@ -178,10 +176,9 @@ main#main-content { overflow: visible; }
 .rg-story-copy {
   position: absolute;
   z-index: 6;
-  top: 31%;
+  top: 48%;
   right: 7.5%;
-  width: min(34%, 470px);
-  will-change: transform, opacity;
+  width: min(31%, 420px);
 }
 
 .rg-story-overline {
@@ -198,7 +195,7 @@ main#main-content { overflow: visible; }
   margin: 0;
   color: var(--scene-ink) !important;
   font-family: var(--serif) !important;
-  font-size: clamp(58px, 7.4vw, 124px) !important;
+  font-size: clamp(48px, 5vw, 84px) !important;
   font-weight: 700 !important;
   line-height: .82 !important;
   letter-spacing: -.075em !important;
@@ -298,7 +295,7 @@ main#main-content { overflow: visible; }
   opacity: .65;
 }
 
-/* GSAP enhances the story; this CSS state is also the no-JS fallback. */
+/* Главы в естественном потоке: без pin и наложенных состояний. */
 .rg-story.is-static .rg-story-stage {
   height: auto;
   min-height: 0;
@@ -315,6 +312,7 @@ main#main-content { overflow: visible; }
 }
 .rg-story.is-static .rg-story-scenes { position: static; display: grid; }
 .rg-story.is-static .rg-story-scene {
+  scroll-margin-top: var(--rg-story-header-offset);
   position: relative;
   display: block;
   min-height: 680px;
@@ -386,9 +384,9 @@ main#main-content { overflow: visible; }
     grid-row: 1;
   }
   .rg-story-image-detail {
-    top: auto;
+    top: clamp(130px, 35vw, 235px);
     right: 0;
-    bottom: 36%;
+    bottom: auto;
     width: 30%;
     height: 27vw;
     min-height: 98px;
@@ -416,4 +414,20 @@ main#main-content { overflow: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   .rg-story *, .rg-story *::before, .rg-story *::after { transition: none !important; animation: none !important; }
+}
+
+/* Если браузер поддерживает scroll-driven animations, изображение мягко
+   меняет масштаб. Текст и навигация остаются доступными без этой поддержки. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rg-story-image-main img {
+      animation: rg-story-image-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes rg-story-image-enter {
+      from { transform: scale(1.08); }
+      to { transform: scale(1.025); }
+    }
+  }
 }

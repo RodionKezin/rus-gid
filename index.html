@@ -6,7 +6,16 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="Рус Гид — яркий путеводитель по городам, маршрутам и впечатлениям России." name="description"/>
 <title>Рус Гид — путешествия по России</title>
-<link href="https://images.unsplash.com" rel="preconnect"/>
+<script>
+  // Короткая заставка только при первом входе в текущей вкладке.
+  try {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('rg-intro-seen')) {
+      document.documentElement.classList.add('rg-intro');
+      sessionStorage.setItem('rg-intro-seen', '1');
+    }
+  } catch (_) { /* Контент сразу доступен, если хранилище отключено. */ }
+</script>
+<link href="https://images.pexels.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="shared.css" rel="stylesheet"/>
@@ -18,6 +27,9 @@
 }</script>
 </head>
 <body class="home-index">
+<div class="rg-entrance" aria-hidden="true">
+  <div class="rg-entrance-inner"><span>РУС ГИД / ПУТЕШЕСТВИЯ ПО РОССИИ</span><strong>Путь начинается здесь<span>.</span></strong><i></i></div>
+</div>
 <a class="skip-link" href="#main-content">Перейти к содержанию</a>
 <header class="rg-site-header"><div class="rg-header-inner"><a aria-label="Рус Гид — главная" class="rg-brand" href="index.html"><span aria-hidden="true" class="rg-brand-mark"><span>Р</span></span><span class="rg-brand-name">Рус <span>Гид</span></span></a><nav aria-label="Главное меню" class="rg-nav" id="site-nav"><a aria-current="page" class="active" href="index.html">Главная</a><a href="cities.html">Города</a><a href="regions.html">Регионы</a><a href="attractions.html">Места</a><a href="routes.html">Маршруты</a><a href="map.html">Карта</a><a href="housing.html">Жильё</a><a href="food.html">Еда</a><a href="planner.html">Планировщик</a><a href="unusual.html">Необычная Россия</a></nav><div class="rg-header-actions"><button aria-label="Показать избранное" class="rg-favorite-link" id="show-favorites" type="button"><span>♡ Избранное</span><span class="rg-counter" id="favorite-count">0</span></button><button aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню" class="rg-menu-button" id="menu-button" type="button">☰</button></div></div></header>
 <main id="main-content">
@@ -29,7 +41,7 @@
         <h1>Россия.<br><em>Ближе, чем кажется.</em></h1>
         <p class="journey-lead">Находи места, собирай маршруты и планируй поездки — от первого вдохновения до реального путешествия.</p>
         <div class="journey-proof" aria-label="Возможности Рус Гида">
-          <span><i aria-hidden="true">01 /</i> 85+ направлений</span>
+          <span><i aria-hidden="true">01 /</i> Города и регионы</span>
           <span><i aria-hidden="true">02 /</i> Умный помощник</span>
           <span><i aria-hidden="true">03 /</i> Свои маршруты</span>
         </div>
@@ -68,8 +80,18 @@
       </div>
     </div>
 
+    <section class="map-preview" aria-labelledby="map-preview-title">
+      <div class="map-preview-heading">
+        <div><p class="section-kicker">ИНСТРУМЕНТ ПУТЕШЕСТВЕННИКА / 2ГИС</p><h2 id="map-preview-title">Карта, с которой<br>начинается путь.</h2></div>
+        <a class="map-preview-link" href="map.html">Открыть карту на весь экран ↗</a>
+      </div>
+      <iframe src="map.html?embed=1" title="Карта 2ГИС: поиск мест и построение маршрутов" loading="lazy" allow="geolocation"></iframe>
+      <p class="map-preview-note">Ищи места, выбирай точки и строй маршруты на карте 2ГИС. На телефоне передвигай карту двумя пальцами.</p>
+    </section>
+    <details class="journey-experiment" id="journey-experiment">
+      <summary>Исследовать экспериментальную схему направлений <span aria-hidden="true">↗</span></summary>
     <div class="journey-map-intro">
-      <span>ИНТЕРАКТИВНАЯ КАРТА НАПРАВЛЕНИЙ</span>
+      <span>СХЕМА НАПРАВЛЕНИЙ</span>
       <span class="journey-map-intro-note"><i aria-hidden="true"></i> Выбери точку — открой новое место</span>
     </div>
     <div class="journey-map-stage" id="journey-map-stage">
@@ -113,14 +135,15 @@
       <button aria-controls="atlas-place" class="journey-destination is-active" type="button" data-place="baikal" aria-pressed="true"><span>05</span> Байкал</button>
       <button aria-controls="atlas-place" class="journey-destination" type="button" data-place="kamchatka" aria-pressed="false"><span>06</span> Камчатка</button>
     </div>
-    <div class="journey-footerline"><span>РУС ГИД <i>—</i> ОТКРЫВАЙ СВОЮ РОССИЮ</span><a href="routes.html">Смотреть готовые маршруты <b aria-hidden="true">↗</b></a></div>
+    <div class="journey-footerline"><a href="map.html">Открыть карту 2ГИС <b aria-hidden="true">↗</b></a><a href="routes.html">Смотреть готовые маршруты <b aria-hidden="true">↗</b></a></div>
+    </details>
   </div>
   <svg class="journey-map-source" id="russia-vector-source" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" aria-hidden="true">
     <path d="M34 154 L49 137 67 132 76 111 97 114 111 91 136 98 158 76 183 88 205 72 231 87 253 76 276 89 307 70 337 80 365 61 389 77 418 67 446 87 475 79 498 94 526 84 549 98 571 91 595 104 620 96 646 115 671 107 699 121 724 114 752 133 776 126 803 147 831 143 851 160 876 155 901 173 927 182 944 201 928 218 912 215 895 235 881 229 868 253 851 261 837 281 819 288 808 316 791 323 773 311 761 292 743 286 727 300 704 296 688 311 664 306 648 322 630 311 612 321 591 309 571 319 548 304 524 310 505 300 482 313 458 303 435 317 412 309 390 328 368 318 349 338 326 322 305 335 284 318 264 327 246 311 225 320 206 302 188 311 174 294 157 305 142 286 124 291 114 269 94 269 81 249 60 251 48 233 31 229 25 207 40 191 28 173 Z"/>
   </svg>
 </section>
 
-<section class="rg-story" id="rg-scroll-story" aria-label="Три маршрута по России">
+<section class="rg-story is-static" id="rg-scroll-story" aria-label="Три маршрута по России">
   <div class="rg-story-stage" id="rg-story-stage">
     <div class="rg-story-topline" aria-hidden="true">
       <span class="rg-story-signature">РУС ГИД <i>/</i> ПОЛЕВОЙ ЖУРНАЛ</span>
@@ -146,7 +169,7 @@
         <span class="rg-story-caption" aria-hidden="true">Восточная Сибирь</span>
       </article>
 
-      <article class="rg-story-scene" data-story-scene="1" aria-hidden="true" inert="">
+      <article class="rg-story-scene" data-story-scene="1" aria-hidden="false">
         <div class="rg-story-number" aria-hidden="true">02</div>
         <figure class="rg-story-image rg-story-image-main">
           <img src="https://images.pexels.com/photos/4318217/pexels-photo-4318217.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1500" alt="Замёрзшее озеро среди гор на Алтае" loading="lazy" decoding="async" />
@@ -164,7 +187,7 @@
         <span class="rg-story-caption" aria-hidden="true">Горный Алтай</span>
       </article>
 
-      <article class="rg-story-scene" data-story-scene="2" aria-hidden="true" inert="">
+      <article class="rg-story-scene" data-story-scene="2" aria-hidden="false">
         <div class="rg-story-number" aria-hidden="true">03</div>
         <figure class="rg-story-image rg-story-image-main">
           <img src="https://images.pexels.com/photos/11112258/pexels-photo-11112258.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1500" alt="Камчатские горы на закате" loading="lazy" decoding="async" />
